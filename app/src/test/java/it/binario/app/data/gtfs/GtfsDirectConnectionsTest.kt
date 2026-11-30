@@ -22,7 +22,7 @@ import org.junit.Test
 
 /**
  * «Collegamenti diretti» and the stations of a route, on the planner's day arrays. The real-pack checks use the packs
- * and the catalogue shipped in the APK on Tuesday 10 November 2026 (inside every pack's validity): a pack refresh may
+ * and the catalogue shipped in the APK on Monday 30 November 2026 (inside every pack's validity): a pack refresh may
  * change the counts, never the structure checked here.
  */
 class GtfsDirectConnectionsTest {
@@ -73,14 +73,14 @@ class GtfsDirectConnectionsTest {
     @Test fun `Roma Termini reaches Naples and the airport, then the city lines`() = runBlocking {
         val result = provider.directConnections(StationId(station("Roma Termini").id), null, monday)
         with(result.rail("Napoli Centrale")) {
-            // 29 Italo trains, not the 43 rows the pack's itinerary copies made of them, and 69 Trenitalia trains on
-            // Tuesday 24 November (72 on the 10th, the day used before the refresh of 21 November dropped it).
-            assertEquals(97, runs)
+            // 28 Italo trains, each once whatever the itinerary copies of the pack, and 68 Trenitalia trains on Monday
+            // 30 November (97 on Tuesday 24 November, the day used before the refresh of 30 November dropped it).
+            assertEquals(96, runs)
             assertEquals(68, fastestMinutes)
         }
         with(result.rail("Fiumicino Aeroporto")) {
-            assertEquals(68, runs) // 67 on 10 November
-            assertEquals(32, fastestMinutes) // 31 on 10 November
+            assertEquals(69, runs) // 68 on 24 November
+            assertEquals(32, fastestMinutes)
         }
         assertEquals(result.rail("Milano Centrale").firstDepartureMinute, 5 * 60 + 10)
         // The Rome metro is a personal-build pack; the JVM tests run the personal (debug) build.

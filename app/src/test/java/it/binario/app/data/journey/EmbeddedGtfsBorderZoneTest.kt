@@ -187,7 +187,7 @@ class EmbeddedGtfsBorderZoneTest {
     /**
      * Maccagno has two catalogue entries 300 m apart (S13653 and S19005); the tools' matcher and the Android one place the
      * Swiss stop at different ones. Whichever the station search offers, the bundled Swiss subset still finds the TILO S30
-     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Tuesday 24 November 2026.
+     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Monday 30 November 2026.
      */
     @Test
     fun `a search to either Maccagno entry finds the TILO trains of the Swiss subset`() = runBlocking {
