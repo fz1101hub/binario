@@ -199,4 +199,10 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     val liveSources = providers.gradleProperty("BINARIO_LIVE_SOURCE_ACCEPTANCE").orNull
     if (liveSources == null) exclude("**/LiveProviderNetworkTest*")
     else systemProperty("binario.live.sources", liveSources)
+    // A failing assertion prints its message (expected and actual) in the CI log, not only its line: the real-pack
+    // tests' counts move with each weekly refresh and the log is all a refresh can read.
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }

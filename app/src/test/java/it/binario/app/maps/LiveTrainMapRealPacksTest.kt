@@ -20,8 +20,8 @@ class LiveTrainMapRealPacksTest {
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
 
-    /** A Tuesday inside the validity of every bundled pack. */
-    private val tuesday = LocalDate.of(2026, 11, 10)
+    /** A weekday (Monday 30 November 2026, the day of the refresh whose packs keep trips from 28 November) inside the validity of every bundled pack. */
+    private val monday = LocalDate.of(2026, 11, 30)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
@@ -34,7 +34,7 @@ class LiveTrainMapRealPacksTest {
     @Test
     fun `trains in motion around Milano Centrale and on Milano Centrale - Bologna on a weekday morning`() = runBlocking {
         val provider = EmbeddedGtfsJourneyProvider.create(openAsset)
-        val now = LocalDateTime.of(tuesday, LocalTime.of(8, 20))
+        val now = LocalDateTime.of(monday, LocalTime.of(8, 20))
         val milano = station("Milano Centrale").mapPoint()!!
         val area = LiveTrainAreas.around(milano)
         val read = LiveTrainAreas.readArea(area)
