@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-25",
+  "generatedAt": "2026-11-30",
   "repository": "fz1101hub/binario",
   "borderZone": {
     "rule": "frontalieri-corridors-v1",
@@ -34,7 +34,7 @@
       "borderOnly": true,
       "lastServiceDate": "2026-12-12",
       "fullServiceUntil": "2026-12-12",
-      "sourceArchiveSha256": "f289e83c94c77b2a6031a191791b3448c4d626feef8d8019096a3df9957324ef",
+      "sourceArchiveSha256": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd",
       "servedStationIds": [
         "NC000004",
         "NC000011",
@@ -260,26 +260,26 @@
         "S19919"
       ],
       "android": {
-        "tag": "gtfs-full-ch-otd-gtfs-d34c90292547",
+        "tag": "gtfs-full-ch-otd-gtfs-8944094b8dad",
         "asset": "ch-otd-gtfs.zip",
-        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-full-ch-otd-gtfs-d34c90292547/ch-otd-gtfs.zip",
-        "sizeBytes": 4868776,
-        "sha256": "d34c902925478ecd0baffb446515ec101470160b74e0d3af26a2826243453d7c",
-        "contentSha256": "ee69cb2f9e9f66a0160812c1e95d5c0b3813915036a2e098e6d4d7946482ce5d"
+        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-full-ch-otd-gtfs-8944094b8dad/ch-otd-gtfs.zip",
+        "sizeBytes": 4017133,
+        "sha256": "8944094b8dad7454c10efd79f541ea96ac695effe7d850d10b6465dc03e642d9",
+        "contentSha256": "e9a79e0cdc83a9356fa1a312a1db5966261e0f5a1c92bae9d3e40228b73c4423"
       },
       "ios": {
-        "tag": "gtfs-ios-ch-otd-gtfs-3a8e64ba4f4c",
+        "tag": "gtfs-ios-ch-otd-gtfs-dace33261198",
         "asset": "ch-otd-gtfs.sqlite.zlib",
-        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-ios-ch-otd-gtfs-3a8e64ba4f4c/ch-otd-gtfs.sqlite.zlib",
-        "sizeBytes": 4796969,
-        "sha256": "3a8e64ba4f4cf541b504afebe5d01816f05aa5f5256f74550b75645cddbb4c1c",
+        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-ios-ch-otd-gtfs-dace33261198/ch-otd-gtfs.sqlite.zlib",
+        "sizeBytes": 4607756,
+        "sha256": "dace33261198378e281b04302f228f580e59ff8d0934a11ab9481f922bbd92ee",
         "database": {
-          "sha256": "7348e0df0b90d6cb68f1c4281697bcc90e4fb901e0929d72e45ecfdffb3ac8db",
-          "sizeBytes": 16379904,
+          "sha256": "92c529de3374190ea39c850a6ab2b9285c1259a58d2fa1c840edeab151be19c7",
+          "sizeBytes": 15638528,
           "userVersion": 2,
           "applicationId": 1112426324
         },
-        "inputFingerprintSha256": "81e3d5950d04298e8e243e1924cdef1cc44d6ef4a25bb1e9ab145391b4135ec2"
+        "inputFingerprintSha256": "bc9f232007777c4f24843947a7df787632fa010cca7d6a35e2343f28dba6d532"
       }
     },
     {

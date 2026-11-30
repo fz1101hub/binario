@@ -84,7 +84,7 @@
       "landingPage": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124",
       "licence": "Dati aperti NAP CCISS (art. 52 c. 2 CAD, Reg. UE 2017/1926); conversione GTFS CC BY 4.0",
       "sourceId": "italo-gtfs",
-      "sourceUrl": "https://raw.githubusercontent.com/deryclem/italo-gtfs/a9d3f90c82448692e6ca3edb17e5473ccaad2c75/gtfs-italo.zip"
+      "sourceUrl": "https://raw.githubusercontent.com/deryclem/italo-gtfs/f40a09e107f9a6f143a077ad3d8447f028da1704/gtfs-italo.zip"
     },
     {
       "accessMode": "OPEN_DIRECT",
@@ -147,7 +147,7 @@
       "landingPage": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621",
       "licence": "Dati aperti NAP CCISS (art. 52 c. 2 CAD, Reg. UE 2017/1926); conversione GTFS CC BY 4.0",
       "sourceId": "trenitalia-gtfs",
-      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/6c500b619cd10ed4e96ea6181a8d0eb4293a79d8/gtfs-trenitalia.zip"
+      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/8987eb857ef038f020666640dd040a763b13de7c/gtfs-trenitalia.zip"
     },
     {
       "accessMode": "OPEN_DIRECT",

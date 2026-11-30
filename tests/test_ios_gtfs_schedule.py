@@ -973,12 +973,17 @@ class RenonRailwayTest(unittest.TestCase):
 
 class TrenitaliaFranceIndexTest(unittest.TestCase):
     """Trenitalia France's pack, bundled whole on the iPhone as a foreign operator's pack (coded stations only): the
-    shipped index keeps every Paris – Milano trip of the pack on its Italian stations, and names no uncoded French one."""
+    shipped index keeps every trip of the pack that calls at a coded station (the Paris – Milano trips on their Italian
+    stations, and since the timetable of 30 November 2026 the Paris – Modane ones on Modane, a station of the Italian
+    catalogue), and names no uncoded French one."""
 
     PACK = ROOT / "app/src/main/assets/gtfs/trenitalia-france-gtfs.zip"
     INDEX = ROOT / "ios/Resources/binario_gtfs_schedule_v1.sqlite.zlib"
     METADATA = ROOT / "ios/Resources/binario_gtfs_schedule_v1.metadata.json"
-    ITALIAN = {"Oulx Cesana Claviere Sestriere": "S00204", "Torino Porta Susa": "S00035", "Milano Centrale": "S01700"}
+    ITALIAN = {
+        "Oulx Cesana Claviere Sestriere": "S00204", "Torino Porta Susa": "S00035", "Milano Centrale": "S01700",
+        "Modane": "S00201",
+    }
 
     def test_the_shipped_index_keeps_the_italian_trips_on_their_stations(self) -> None:
         self.assertIn("trenitalia-france-gtfs", builder.FOREIGN_PACKS)
