@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-11-23",
+  "generatedAt": "2026-11-30",
   "purpose": "Offline timetable packs of regional railways and city networks",
   "refreshCadence": "every-timetable-change",
   "filteringVersion": 2,
@@ -593,17 +593,17 @@
       "acquisition": {
         "format": "gtfs",
         "transport": "http",
-        "downloadSha256": "864eb1049ba32179a5e35ec23f7449e3fe12f76034933bf309febf96ac8b696c",
-        "downloadBytes": 7073283,
+        "downloadSha256": "6c9c025054164f2cbaecf9efbcfaaa050ae91af7cf8bc0a6e804722815bfba21",
+        "downloadBytes": 9809131,
         "finalUrl": "http://opendatagoogletransit.comune.genova.it/downloads/google_transit.zip",
         "corroboratedBy": {
           "url": "https://files.mobilitydatabase.org/tld-958/latest.zip",
-          "sha256": "864eb1049ba32179a5e35ec23f7449e3fe12f76034933bf309febf96ac8b696c"
+          "sha256": "6c9c025054164f2cbaecf9efbcfaaa050ae91af7cf8bc0a6e804722815bfba21"
         }
       },
-      "sha256": "40860055d0962a712fadab92d6516b9490a759374fd0425156b3dadc7f16bb6d",
-      "lastServiceDate": "2027-01-08",
-      "fullServiceUntil": "2027-01-08",
+      "sha256": "0196ef1153de3e3c6ad8bc93e872ff259a32e1e56a8aed6130c0fb59ce625f0c",
+      "lastServiceDate": "2027-01-16",
+      "fullServiceUntil": "2027-01-16",
       "filter": {
         "kind": "explicit-route-ids",
         "description": "Selettore revisionato specifico della fonte; nessun matching per nome.",
@@ -611,8 +611,8 @@
           "FGC-191"
         ]
       },
-      "sourceArchiveSha256": "864eb1049ba32179a5e35ec23f7449e3fe12f76034933bf309febf96ac8b696c",
-      "contentSha256": "364ac3edd29c9dfaf6f2889302178e2531c560ac38f63af9f8fe201a356d2e7b"
+      "sourceArchiveSha256": "6c9c025054164f2cbaecf9efbcfaaa050ae91af7cf8bc0a6e804722815bfba21",
+      "contentSha256": "291527d7b3fe33922f33aa8f9be27ab54aed91fb3b4ffb565f45cb1df0479faf"
     },
     {
       "sourceId": "genova-amt-gtfs",
@@ -628,18 +628,18 @@
       "acquisition": {
         "format": "gtfs",
         "transport": "http",
-        "downloadSha256": "864eb1049ba32179a5e35ec23f7449e3fe12f76034933bf309febf96ac8b696c",
-        "downloadBytes": 7073283,
+        "downloadSha256": "6c9c025054164f2cbaecf9efbcfaaa050ae91af7cf8bc0a6e804722815bfba21",
+        "downloadBytes": 9809131,
         "finalUrl": "http://opendatagoogletransit.comune.genova.it/downloads/google_transit.zip",
         "corroboratedBy": {
           "url": "https://files.mobilitydatabase.org/tld-958/latest.zip",
-          "sha256": "864eb1049ba32179a5e35ec23f7449e3fe12f76034933bf309febf96ac8b696c"
+          "sha256": "6c9c025054164f2cbaecf9efbcfaaa050ae91af7cf8bc0a6e804722815bfba21"
         }
       },
       "minValidDays": 14,
-      "sha256": "5ec0c936a77ba5e1c6ff9fa0501a6d3920eac028f08caf0054c927037c27e212",
-      "lastServiceDate": "2027-01-08",
-      "fullServiceUntil": "2026-12-20",
+      "sha256": "e3eb5e94b1df93a8a55c9b0399429d7eb70e1188880d6c9d6b9c5613734a8aa5",
+      "lastServiceDate": "2027-01-16",
+      "fullServiceUntil": "2027-01-16",
       "filter": {
         "kind": "gtfs-urban-route-types",
         "description": "Rete urbana: metropolitana (1, 400-499), tram (0, 900-999), funicolari, cremagliere e ascensori (5, 6, 7, 1300-1499) e monorotaia (12); mai autobus.",
@@ -1052,8 +1052,8 @@
           "1499"
         ]
       },
-      "sourceArchiveSha256": "864eb1049ba32179a5e35ec23f7449e3fe12f76034933bf309febf96ac8b696c",
-      "contentSha256": "922729e4e6dd2aa4d4c96f93ace82b445abfecacee8262a973b32557b1d1c17c"
+      "sourceArchiveSha256": "6c9c025054164f2cbaecf9efbcfaaa050ae91af7cf8bc0a6e804722815bfba21",
+      "contentSha256": "edaa310fda836a4e6d7360df8efc39ae612331e77bbea72929b57fd73e7cee2a"
     },
     {
       "sourceId": "milano-atm-gtfs",
@@ -1074,7 +1074,7 @@
         "finalUrl": "https://dati.comune.milano.it/dataset/ae3f3db9-de61-45b7-94e7-9395c0e3ef53/resource/6251f156-4c74-4a0b-904e-01bcb701a686/download/gtfs.zip"
       },
       "minValidDays": 14,
-      "sha256": "9db697636061966b4d126797f22c6442c3c922e552b9c1bc113a2b58adc5feaa",
+      "sha256": "09a75b50fe453fed66654dac2cad1914f4f4ddee9c6954eea5d7d2945957779e",
       "lastServiceDate": "2026-11-30",
       "fullServiceUntil": "2026-11-30",
       "filter": {
@@ -1490,7 +1490,7 @@
         ]
       },
       "sourceArchiveSha256": "c35982cc7a71a5f97fb87c818eaf42df4c41031a1947122dbfba2529b537ddaf",
-      "contentSha256": "4a82de67ec86227748e0e9e8324aefcc98f7b10893ec53c3c8ad24aed6728c36"
+      "contentSha256": "3e5d05e3d7d2e8b5d0f66efb5e1a57842c3576b69a31d063862ed5196d5b3177"
     },
     {
       "sourceId": "firenze-gest-gtfs",
@@ -2383,7 +2383,7 @@
         "downloadBytes": 76792,
         "finalUrl": "https://solweb.tper.it/resources/files/opendata/gtfsmex_20260421.zip"
       },
-      "sha256": "d0cbd6239b7fecf5d6a0fa06c4cde3fbde19face260748f502f373bc57924cf5",
+      "sha256": "0002a67cd88e786f1cc8bea5249233756b14cc9f0e8799726f912ec7687cd5e1",
       "lastServiceDate": "2026-12-31",
       "fullServiceUntil": "2026-12-31",
       "filter": {
@@ -2799,7 +2799,7 @@
         ]
       },
       "sourceArchiveSha256": "86a6702297bd8e79d5343920235e85a7eb07348d842c4c287f34b83e26d59e77",
-      "contentSha256": "9b130e143ffe31bb20f9159f95f9ca178cacc0fe55cdfa95706c4a31a0fc9e37"
+      "contentSha256": "6031b1baadacdc5441b454cdf2258c53b93c43e78b446f88be2c414658aab71a"
     }
   ]
 }

@@ -22,14 +22,14 @@ import org.junit.Test
 
 /**
  * «Collegamenti diretti» and the stations of a route, on the planner's day arrays. The real-pack checks use the packs
- * and the catalogue shipped in the APK on Tuesday 10 November 2026 (inside every pack's validity): a pack refresh may
+ * and the catalogue shipped in the APK on Monday 30 November 2026 (inside every pack's validity): a pack refresh may
  * change the counts, never the structure checked here.
  */
 class GtfsDirectConnectionsTest {
     // Foreign packs read whole (the full ZIP once the APK bundles their border subset): trains beyond the zone stay.
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
-    private val tuesday = LocalDate.of(2026, 11, 24)
+    private val monday = LocalDate.of(2026, 11, 30)
     private val provider by lazy { EmbeddedGtfsJourneyProvider.create(openAsset) }
 
     private fun station(name: String): Station = stations.single { it.name == name }
@@ -38,8 +38,8 @@ class GtfsDirectConnectionsTest {
 
     @Test fun `Milano Centrale reaches Rome, Bergamo and the M2 stops without changes`() = runBlocking {
         val milano = station("Milano Centrale")
-        val result = provider.directConnections(StationId(milano.id), null, tuesday)
-        assertEquals(tuesday, result.date)
+        val result = provider.directConnections(StationId(milano.id), null, monday)
+        assertEquals(monday, result.date)
         assertTrue(result.rail.size > 250)
         assertEquals(result.rail.sortedByDescending { it.runs }.map { it.runs }, result.rail.map { it.runs })
         assertTrue(result.rail.none { it.stationId == milano.id } && result.urban.none { it.stationId == milano.id })
@@ -71,16 +71,16 @@ class GtfsDirectConnectionsTest {
     }
 
     @Test fun `Roma Termini reaches Naples and the airport, then the city lines`() = runBlocking {
-        val result = provider.directConnections(StationId(station("Roma Termini").id), null, tuesday)
+        val result = provider.directConnections(StationId(station("Roma Termini").id), null, monday)
         with(result.rail("Napoli Centrale")) {
-            // 29 Italo trains, not the 43 rows the pack's itinerary copies made of them, and 69 Trenitalia trains on
-            // Tuesday 24 November (72 on the 10th, the day used before the refresh of 21 November dropped it).
-            assertEquals(97, runs)
+            // 28 Italo trains, each once whatever the itinerary copies of the pack, and 68 Trenitalia trains on Monday
+            // 30 November (97 on Tuesday 24 November, the day used before the refresh of 30 November dropped it).
+            assertEquals(96, runs)
             assertEquals(68, fastestMinutes)
         }
         with(result.rail("Fiumicino Aeroporto")) {
-            assertEquals(68, runs) // 67 on 10 November
-            assertEquals(32, fastestMinutes) // 31 on 10 November
+            assertEquals(69, runs) // 68 on 24 November
+            assertEquals(32, fastestMinutes)
         }
         assertEquals(result.rail("Milano Centrale").firstDepartureMinute, 5 * 60 + 10)
         // The Rome metro is a personal-build pack; the JVM tests run the personal (debug) build.
@@ -89,30 +89,30 @@ class GtfsDirectConnectionsTest {
         }
         // Asked again: the day arrays are cached.
         val started = System.nanoTime()
-        assertEquals(result, provider.directConnections(StationId(station("Roma Termini").id), null, tuesday))
+        assertEquals(result, provider.directConnections(StationId(station("Roma Termini").id), null, monday))
         println("DIRECT_CONNECTIONS Roma Termini again in ${(System.nanoTime() - started) / 1_000_000} ms")
     }
 
     @Test fun `a city stop has its own lines and no trains`() = runBlocking {
-        val result = provider.directConnections(StationId("gtfs:milano-atm-gtfs:CENTRALE FS"), JourneyEndpoint("Centrale FS"), tuesday)
+        val result = provider.directConnections(StationId("gtfs:milano-atm-gtfs:CENTRALE FS"), JourneyEndpoint("Centrale FS"), monday)
         assertTrue(result.rail.isEmpty())
         assertTrue(result.urban.any { it.name == "Cadorna Fn M2" && it.boardingStop == null })
-        assertTrue(provider.directConnections(StationId("curated:none"), null, tuesday).isEmpty)
+        assertTrue(provider.directConnections(StationId("curated:none"), null, monday).isEmpty)
     }
 
     @Test fun `the direct trains of a route call at the stations between its ends`() = runBlocking {
-        val stops = provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId(station("Brescia").id), null, tuesday)
+        val stops = provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId(station("Brescia").id), null, monday)
             .map { it.name }
         assertEquals(listOf("Milano Centrale", "Brescia"), stops.take(2))
         assertTrue(stops.containsAll(listOf("Milano Lambrate", "Treviglio", "Rovato")))
         assertTrue("Verona Porta Nuova" !in stops)
-        assertTrue(provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId("curated:none"), null, tuesday).isEmpty())
+        assertTrue(provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId("curated:none"), null, monday).isEmpty())
     }
 
     @Test fun `a train two packs publish counts once, coaches and set-down-less stops do not count`() {
         val origin = "O"
         fun day(source: String, stops: List<String>, build: GtfsDayTimetable.Builder.() -> Unit) =
-            GtfsDayTimetable.Builder(SourceId(source), tuesday, stops.size, { stops[it] }, { stops[it].uppercase() }).apply(build).build()
+            GtfsDayTimetable.Builder(SourceId(source), monday, stops.size, { stops[it] }, { stops[it].uppercase() }).apply(build).build()
         fun GtfsDayTimetable.Builder.trip(number: String, mode: LegMode, line: String?, vararg hops: Triple<Int, Int, Pair<Int, Int>>, setDown: Boolean = true) {
             beginTrip("$number-${hops.first().third.first}", number, line, null, TrainCategory.REGIONALE, RailOperator.OTHER, mode)
             hops.forEachIndexed { index, (from, to, minutes) ->
@@ -137,7 +137,7 @@ class GtfsDirectConnectionsTest {
             day, urban, Array(day.stopIds.size) { nodes.getValue(day.stopIds[it]) }, originNodes, emptySet(),
             { node, stop -> StationId("id:$node") to day.stopNames[stop] }, { null }
         )
-        val collector = DirectConnectionsCollector(tuesday)
+        val collector = DirectConnectionsCollector(monday)
         collector.add(view(first, urban = false, originNodes = mapOf(origin to 0)))
         collector.add(view(second, urban = false, originNodes = mapOf(origin to 0)))
         collector.add(view(city, urban = true, originNodes = mapOf("S1" to 3)))
@@ -172,8 +172,8 @@ class GtfsDirectConnectionsTest {
         assertEquals("00:35", DirectConnectionFilter.clock(24 * 60 + 35))
         val today = LocalDate.of(2026, 11, 4)
         assertEquals(null to null, DirectConnectionSearch.departure(today, 365, today))
-        assertEquals(tuesday to LocalTime.of(6, 5), DirectConnectionSearch.departure(tuesday, 365, today))
-        assertEquals(tuesday.plusDays(1) to LocalTime.of(0, 10), DirectConnectionSearch.departure(tuesday, 24 * 60 + 10, today))
+        assertEquals(monday to LocalTime.of(6, 5), DirectConnectionSearch.departure(monday, 365, today))
+        assertEquals(monday.plusDays(1) to LocalTime.of(0, 10), DirectConnectionSearch.departure(monday, 24 * 60 + 10, today))
         assertNull(DirectConnectionSearch.departure(today, 365, today).first)
     }
 }

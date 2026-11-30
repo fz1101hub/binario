@@ -44,15 +44,15 @@ class EmbeddedGtfsBorderZoneTest {
     private val openAsset = { path: String -> TestAssets.open(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A Tuesday inside the validity of every bundled pack (as in EmbeddedGtfsJourneyRealPacksTest). */
-    private val tuesday = LocalDate.of(2026, 11, 24)
+    /** A weekday (Monday 30 November 2026, the day of the refresh whose packs keep trips from 28 November) inside the validity of every bundled pack (as in EmbeddedGtfsJourneyRealPacksTest). */
+    private val monday = LocalDate.of(2026, 11, 30)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
     private fun request(from: Station, to: Station, time: String = "08:00") = JourneySearchRequest(
         origin = StationId(from.id),
         destination = StationId(to.id),
-        departureAt = ZonedDateTime.of(tuesday, LocalTime.parse(time), zone)
+        departureAt = ZonedDateTime.of(monday, LocalTime.parse(time), zone)
     )
 
     private fun options(result: ProviderResult<List<JourneyOption>>): List<JourneyOption> = when (result) {
@@ -126,7 +126,7 @@ class EmbeddedGtfsBorderZoneTest {
         val full = EmbeddedGtfsJourneyProvider.create({ path -> TestAssets.openFull(path) },
             listOf(EmbeddedGtfsPacks.all.single { it.sourceId.value == "ch-otd-gtfs" }))
         assertFalse(notCovered(full.searchJourneys(request(milano, bern))))
-        val offer = ForeignPackAdvisor(pins, { false }, { tuesday }).afterSearch(milano.id, bern.id, found = false)
+        val offer = ForeignPackAdvisor(pins, { false }, { monday }).afterSearch(milano.id, bern.id, found = false)
         assertEquals(ForeignPackOffer.Style.DIALOG, offer?.style)
         // Switzerland first; with every country pinned, also each other pack whose full timetable serves an end
         // outside its zone (the SNCF pack serves Bern with the TGV Lyria): the advisor's documented rule.
@@ -187,7 +187,7 @@ class EmbeddedGtfsBorderZoneTest {
     /**
      * Maccagno has two catalogue entries 300 m apart (S13653 and S19005); the tools' matcher and the Android one place the
      * Swiss stop at different ones. Whichever the station search offers, the bundled Swiss subset still finds the TILO S30
-     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Tuesday 24 November 2026.
+     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Monday 30 November 2026.
      */
     @Test
     fun `a search to either Maccagno entry finds the TILO trains of the Swiss subset`() = runBlocking {

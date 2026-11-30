@@ -35,8 +35,8 @@ class RegionalRailwayStationsTest {
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val addedIds = (1820..1860).map { "curated:NC00$it" }.toSet()
     private val zone = ZoneId.of("Europe/Rome")
-    /** A Tuesday inside the validity of every pack involved, as in [RenonRailwayStationsTest]. */
-    private val tuesday = LocalDate.of(2026, 11, 24)
+    /** A weekday (Monday 30 November 2026, the day of the refresh whose packs keep trips from 28 November) inside the validity of every pack involved, as in [RenonRailwayStationsTest]. */
+    private val monday = LocalDate.of(2026, 11, 30)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
@@ -95,7 +95,7 @@ class RegionalRailwayStationsTest {
                 JourneySearchRequest(
                     origin = StationId(station(name).id),
                     destination = StationId(station(destination).id),
-                    departureAt = ZonedDateTime.of(tuesday, LocalTime.of(5, 0), zone),
+                    departureAt = ZonedDateTime.of(monday, LocalTime.of(5, 0), zone),
                     // Neighbouring stops of these lines are 200-400 m apart: no walk to the previous stop of the same train.
                     preferences = JourneyPreferences(walkingSpeed = WalkingSpeed.SLOW, maxWalkMinutes = 5)
                 )

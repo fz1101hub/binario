@@ -1006,20 +1006,25 @@ def write_trip_feed(
     calendar: str = "WEEK,1,1,1,1,1,1,1,20261102,20261213\nMON,1,0,0,0,0,0,0,20261102,20261213\n",
     calendar_dates: str = "",
 ) -> None:
-    """A small railway feed: ``trips`` are (trip_id, number, service_id, [(stop, arrival, departure), ...])."""
+    """A small railway feed: ``trips`` are (trip_id, number, service_id, [(stop, arrival, departure), ...]).  Its members
+    carry a fixed date, so the same feed written twice has the same bytes (and the same sourceArchiveSha256), whatever
+    the second each is written in."""
     stops = sorted({stop for _, _, _, calls in trips for stop, _, _ in calls})
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("agency.txt", "agency_id,agency_name,agency_url,agency_timezone\nI,Rail,https://x.invalid,Europe/Rome\n")
-        archive.writestr("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\n" + "".join(
+        def put(name: str, text: str) -> None:
+            archive.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), text, compress_type=zipfile.ZIP_DEFLATED)
+
+        put("agency.txt", "agency_id,agency_name,agency_url,agency_timezone\nI,Rail,https://x.invalid,Europe/Rome\n")
+        put("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\n" + "".join(
             f"{stop},{stop},45.{index},9.{index}\n" for index, stop in enumerate(stops)))
-        archive.writestr("routes.txt", "route_id,agency_id,route_short_name,route_type\nR,I,IT,2\nB,I,BUS,3\n")
-        archive.writestr("trips.txt", "route_id,service_id,trip_id,trip_short_name\n" + "".join(
+        put("routes.txt", "route_id,agency_id,route_short_name,route_type\nR,I,IT,2\nB,I,BUS,3\n")
+        put("trips.txt", "route_id,service_id,trip_id,trip_short_name\n" + "".join(
             f"{'B' if trip_id.endswith('_bus') else 'R'},{service},{trip_id},{number}\n" for trip_id, number, service, _ in trips))
-        archive.writestr("stop_times.txt", "trip_id,arrival_time,departure_time,stop_id,stop_sequence\n" + "".join(
+        put("stop_times.txt", "trip_id,arrival_time,departure_time,stop_id,stop_sequence\n" + "".join(
             f"{trip_id},{arrival}:00,{departure}:00,{stop},{sequence}\n"
             for trip_id, _, _, calls in trips for sequence, (stop, arrival, departure) in enumerate(calls, 1)))
-        archive.writestr("calendar.txt", CALENDAR_HEADER + calendar)
-        archive.writestr("calendar_dates.txt", "service_id,date,exception_type\n" + calendar_dates)
+        put("calendar.txt", CALENDAR_HEADER + calendar)
+        put("calendar_dates.txt", "service_id,date,exception_type\n" + calendar_dates)
 
 
 def filtered(source: Path, output: Path, source_id: str) -> tuple[dict[str, list[dict[str, str]]], dict[str, object]]:
@@ -1562,10 +1567,11 @@ class FullServiceTest(unittest.TestCase):
         manifest = builder.read_manifest(ASSETS / "manifest.json")
         packs = {pack["sourceId"]: pack for pack in manifest["packs"]}
         self.assertTrue(all("fullServiceUntil" in pack for pack in packs.values()))
-        # Trenitalia's calendar runs to December 2027 while only part of the next timetable is published: its full
-        # timetable ends well before the calendar. The date moves with each weekly refresh, so it is not pinned here.
-        trenitalia = packs["trenitalia-gtfs"]
-        self.assertLess(trenitalia["fullServiceUntil"], trenitalia["lastServiceDate"])
+        # The full timetable never ends after the calendar. Trenitalia's ended well before it while only part of the
+        # 2027 timetable was published (to the refresh of 30 November 2026, which brought the whole year); the dates
+        # move with each weekly refresh, so they are not pinned here.
+        for source_id, pack in packs.items():
+            self.assertLessEqual(pack["fullServiceUntil"], pack["lastServiceDate"], source_id)
 
 
 class ExpiredTripsTest(unittest.TestCase):
