@@ -31,15 +31,15 @@ class EmbeddedGtfsJourneyPlausibilityTest {
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val byId: Map<String, Station> by lazy { stations.associateBy(Station::id) }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A weekday (Monday 30 November 2026, the day of the refresh whose packs keep trips from 28 November) inside the validity of every bundled pack. */
-    private val monday = LocalDate.of(2026, 11, 30)
+    /** A weekday (Wednesday 9 December 2026, after the refresh of 7 December whose packs keep trips from 5 December) inside the validity of every bundled pack. */
+    private val wednesday = LocalDate.of(2026, 12, 9)
     private val provider by lazy { EmbeddedGtfsJourneyProvider.create(openAsset) }
 
     private fun station(name: String): Station = stations.firstOrNull { it.name == name } ?: stations.first { it.name.equals(name, ignoreCase = true) }
 
     private fun search(from: String, to: String, time: String): List<JourneyOption> = runBlocking {
         val result = provider.searchJourneys(
-            JourneySearchRequest(StationId(station(from).id), StationId(station(to).id), ZonedDateTime.of(monday, LocalTime.parse(time), zone))
+            JourneySearchRequest(StationId(station(from).id), StationId(station(to).id), ZonedDateTime.of(wednesday, LocalTime.parse(time), zone))
         )
         when (result) {
             is ProviderResult.Success -> result.value
@@ -76,7 +76,7 @@ class EmbeddedGtfsJourneyPlausibilityTest {
     @Test fun `Milano to Palermo finds the night trains at noon and the direct one in the evening`() {
         val noon = search("Milano Centrale", "Palermo Centrale", "12:00")
         assertTrue("no option at noon", noon.isNotEmpty())
-        assertTrue(noon.all { it.arrival.toLocalDate() == monday.plusDays(1) })
+        assertTrue(noon.all { it.arrival.toLocalDate() == wednesday.plusDays(1) })
         val evening = search("Milano Centrale", "Palermo Centrale", "18:00")
         val direct = evening.filter { it.transfers == 0 }
         assertEquals(evening.joinToString("\n") { it.summary() }, listOf("1963"), direct.map { it.legs.single().publicNumber })

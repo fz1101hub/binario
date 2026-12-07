@@ -2744,8 +2744,11 @@ class ReviewedLargeArchiveTest(unittest.TestCase):
         with mock.patch.object(builder, "REVIEWED_LARGE_ARCHIVES", {}):
             default, default_result, _ = self.filter(full, runs_from=runs_from, name="default.zip")
         assert_same_pack_but_calendars(self, default, reviewed, runs_from)
+        # The published pack was built on the reviewed path, so its calendars are already in their shortest exact form:
+        # filtered again they get no longer (the pack of 5 December, a week to the timetable change, keeps 44 rows both
+        # ways); the recoding itself is checked on random calendars above.
         with zipfile.ZipFile(default) as left, zipfile.ZipFile(reviewed) as right:
-            self.assertLess(len(right.read("calendar_dates.txt").splitlines()), len(left.read("calendar_dates.txt").splitlines()))
+            self.assertLessEqual(len(right.read("calendar_dates.txt").splitlines()), len(left.read("calendar_dates.txt").splitlines()))
         if ends[0] < runs_from:
             self.assertLess(reviewed_result.filter_metadata["counts"]["trips"], len(trips.rows))
 
