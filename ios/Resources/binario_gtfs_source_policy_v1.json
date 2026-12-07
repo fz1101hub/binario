@@ -147,7 +147,7 @@
       "landingPage": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621",
       "licence": "Dati aperti NAP CCISS (art. 52 c. 2 CAD, Reg. UE 2017/1926); conversione GTFS CC BY 4.0",
       "sourceId": "trenitalia-gtfs",
-      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/8987eb857ef038f020666640dd040a763b13de7c/gtfs-trenitalia.zip"
+      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/fd8482a106ae09b9fe914bdb08770e6cb58ba068/gtfs-trenitalia.zip"
     },
     {
       "accessMode": "OPEN_DIRECT",

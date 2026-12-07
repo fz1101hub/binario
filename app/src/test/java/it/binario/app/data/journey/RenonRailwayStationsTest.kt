@@ -32,8 +32,8 @@ class RenonRailwayStationsTest {
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val renonIds = (1810..1819).map { "curated:NC00$it" }.toSet()
     private val zone = ZoneId.of("Europe/Rome")
-    /** A weekday (Monday 30 November 2026, the day of the refresh whose packs keep trips from 28 November) inside the validity of the bundled South Tyrol pack, as in [EmbeddedGtfsJourneyRealPacksTest]. */
-    private val monday = LocalDate.of(2026, 11, 30)
+    /** A weekday (Wednesday 9 December 2026, after the refresh of 7 December whose packs keep trips from 5 December) inside the validity of the bundled South Tyrol pack, as in [EmbeddedGtfsJourneyRealPacksTest]. */
+    private val wednesday = LocalDate.of(2026, 12, 9)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
@@ -67,7 +67,7 @@ class RenonRailwayStationsTest {
             JourneySearchRequest(
                 origin = StationId(station("Soprabolzano").id),
                 destination = StationId(station("Collalbo").id),
-                departureAt = ZonedDateTime.of(monday, LocalTime.of(8, 0), zone)
+                departureAt = ZonedDateTime.of(wednesday, LocalTime.of(8, 0), zone)
             )
         )
         val found = options(result)

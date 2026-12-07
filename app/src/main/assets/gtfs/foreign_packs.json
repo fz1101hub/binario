@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-07",
   "repository": "fz1101hub/binario",
   "borderZone": {
     "rule": "frontalieri-corridors-v1",
@@ -34,7 +34,7 @@
       "borderOnly": true,
       "lastServiceDate": "2026-12-12",
       "fullServiceUntil": "2026-12-12",
-      "sourceArchiveSha256": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd",
+      "sourceArchiveSha256": "fb7c91d68e1387a5b94df785468a882fb1c65de5a8422d9c1e7546704bc1c0b2",
       "servedStationIds": [
         "NC000004",
         "NC000011",
@@ -260,26 +260,26 @@
         "S19919"
       ],
       "android": {
-        "tag": "gtfs-full-ch-otd-gtfs-8944094b8dad",
+        "tag": "gtfs-full-ch-otd-gtfs-c93f2ed2bf86",
         "asset": "ch-otd-gtfs.zip",
-        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-full-ch-otd-gtfs-8944094b8dad/ch-otd-gtfs.zip",
-        "sizeBytes": 4017133,
-        "sha256": "8944094b8dad7454c10efd79f541ea96ac695effe7d850d10b6465dc03e642d9",
-        "contentSha256": "e9a79e0cdc83a9356fa1a312a1db5966261e0f5a1c92bae9d3e40228b73c4423"
+        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-full-ch-otd-gtfs-c93f2ed2bf86/ch-otd-gtfs.zip",
+        "sizeBytes": 3320121,
+        "sha256": "c93f2ed2bf868d4e65180470e21e3738d0b8dbf50efd66b926ffb4a2800e4c82",
+        "contentSha256": "e5d91035e132a05a7a6cce3fb7536e95b269a8fdc0c19b62f559de0787f419c3"
       },
       "ios": {
-        "tag": "gtfs-ios-ch-otd-gtfs-dace33261198",
+        "tag": "gtfs-ios-ch-otd-gtfs-d210077ef3be",
         "asset": "ch-otd-gtfs.sqlite.zlib",
-        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-ios-ch-otd-gtfs-dace33261198/ch-otd-gtfs.sqlite.zlib",
-        "sizeBytes": 4607756,
-        "sha256": "dace33261198378e281b04302f228f580e59ff8d0934a11ab9481f922bbd92ee",
+        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-ios-ch-otd-gtfs-d210077ef3be/ch-otd-gtfs.sqlite.zlib",
+        "sizeBytes": 3552667,
+        "sha256": "d210077ef3be97f896db86ebe1fbddbafaab50c58d24698a4508d1172dadb727",
         "database": {
-          "sha256": "92c529de3374190ea39c850a6ab2b9285c1259a58d2fa1c840edeab151be19c7",
-          "sizeBytes": 15638528,
+          "sha256": "8349dac6324ab643bcc8ed7fda921448e94963c42b2c53557cab559f1ba890a3",
+          "sizeBytes": 11161600,
           "userVersion": 2,
           "applicationId": 1112426324
         },
-        "inputFingerprintSha256": "bc9f232007777c4f24843947a7df787632fa010cca7d6a35e2343f28dba6d532"
+        "inputFingerprintSha256": "799c07ed656cb862dcab482ffd3ee4a3f706db012fa3080a5dda99ceb5d7c0e2"
       }
     },
     {
@@ -418,9 +418,9 @@
       "sourceId": "sncf-gtfs",
       "country": "FR",
       "borderOnly": true,
-      "lastServiceDate": "2027-04-30",
-      "fullServiceUntil": "2027-04-30",
-      "sourceArchiveSha256": "0abd6918c870c6495a722406bc0c477f8d49ad4639dd9f4513b3d5f9331eaa73",
+      "lastServiceDate": "2027-05-31",
+      "fullServiceUntil": "2027-05-31",
+      "sourceArchiveSha256": "b8b71ac5ee52414c2ee85b0e033293a138269d412676d9447694807bd68b3730",
       "servedStationIds": [
         "NC000004",
         "NC000011",
@@ -483,26 +483,26 @@
         "S75648"
       ],
       "android": {
-        "tag": "gtfs-full-sncf-gtfs-64cdb633906e",
+        "tag": "gtfs-full-sncf-gtfs-ff3f4db3429b",
         "asset": "sncf-gtfs.zip",
-        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-full-sncf-gtfs-64cdb633906e/sncf-gtfs.zip",
-        "sizeBytes": 5179893,
-        "sha256": "64cdb633906e7c7581b7cf0aa4253c4396226d19bbdaf8e59143b0a946fbedd1",
-        "contentSha256": "7d484a6fecd875416ae34d5889a28d22abb8b00d81be48a4705a72ce7cb42614"
+        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-full-sncf-gtfs-ff3f4db3429b/sncf-gtfs.zip",
+        "sizeBytes": 5627048,
+        "sha256": "ff3f4db3429b37d48f5cde2f353536017925009b08f77c2e13f365f0d9a2a04f",
+        "contentSha256": "58a251966cfb18202504bedf310648e4a3d95f4d0fc694a04f79a3800f3b5799"
       },
       "ios": {
-        "tag": "gtfs-ios-sncf-gtfs-0802056bdbf4",
+        "tag": "gtfs-ios-sncf-gtfs-7f521dd2de76",
         "asset": "sncf-gtfs.sqlite.zlib",
-        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-ios-sncf-gtfs-0802056bdbf4/sncf-gtfs.sqlite.zlib",
-        "sizeBytes": 2486062,
-        "sha256": "0802056bdbf42034a7cecc0c0dd285b284a76086f86df19e03ab0bbef1b14cca",
+        "url": "https://github.com/fz1101hub/binario/releases/download/gtfs-ios-sncf-gtfs-7f521dd2de76/sncf-gtfs.sqlite.zlib",
+        "sizeBytes": 2631492,
+        "sha256": "7f521dd2de76e4f5e35e0ffa20fe51769e8aec251d04ed649d3072cbdee34a5b",
         "database": {
-          "sha256": "83a023a29f5d53e397b2711b6a93c3cd37ee64208c3bd4e2cb52a585f67d0a75",
-          "sizeBytes": 12001280,
+          "sha256": "527ac0cac40459d59bb696ca50a734dd364ced68a55c9f5ce157c32db3df659f",
+          "sizeBytes": 12812288,
           "userVersion": 2,
           "applicationId": 1112426324
         },
-        "inputFingerprintSha256": "42dae086129ff1aca314625ecdb30b9abf40fa40a2a2fa22b8d0fda20ff045aa"
+        "inputFingerprintSha256": "4f3e848d0802a4fb7e0b50b52210d2aa0bd9a440bfaaa62ebd1474fd55d1a7bf"
       }
     }
   ]
