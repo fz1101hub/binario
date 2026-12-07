@@ -2334,7 +2334,7 @@ class ReviewedLargeArchiveTest(unittest.TestCase):
         self.assertIn(f"{SWISS}: {len(trips['expired'])} trip che non circolano più dal {SWISS_RUNS_FROM} rimossi", log)
         self.assertIn(f"{SWISS}: stop_times.txt {4 * 6 + 10 * 400} righe lette, 12 tenute", log)
         self.assertIn(f"{SWISS}: transfers.txt 3 righe tenute, 2 di corse o linee non tenute lasciate fuori", log)
-        self.assertRegex(log, rf"{SWISS}: trattenute 29 righe \(limite 1000000\), \d+ celle \(limite 6000000\), \d+ byte "
+        self.assertRegex(log, rf"{SWISS}: trattenute 29 righe \(limite {builder.MAX_RETAINED_BUILD_ROWS}\), \d+ celle \(limite {builder.MAX_RETAINED_BUILD_CELLS}\), \d+ byte "
                               r"\(limite 134217728\); righe trattenute per tabella: stop_times\.txt 12, stops\.txt 5, "
                               r"transfers\.txt 3, trips\.txt 3, ")
         self.assertIn(f"{SWISS}: archivio rivisto, ", log)

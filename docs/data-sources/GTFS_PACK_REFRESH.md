@@ -113,7 +113,7 @@ Un archivio identico a quello registrato (`sourceArchiveSha256`) non è ricostru
 | Download | 200 MiB (`--refresh`), 400 MiB (job `core-packs`) | 768 MiB |
 | Archivio decompresso | 1 GiB | 8 GiB |
 | Ogni tabella letta in streaming (`trips.txt`, `stop_times.txt`, `calendar.txt`, `calendar_dates.txt`, `frequencies.txt`, `transfers.txt`, `pathways.txt`) | 512 MiB, 8 milioni di righe lette | 6 GiB, 120 milioni di righe lette |
-| Trattenuto dalla build in tutto | 1 milione di righe, 6 milioni di celle, 128 MiB | 1,5 milioni di righe, 9 milioni di celle, 128 MiB |
+| Trattenuto dalla build in tutto | 1 milione di righe, 8 milioni di celle (6 fino al 7 dicembre 2026, quando SNCF e ATM Milano li superavano di poche celle), 128 MiB | 1,5 milioni di righe, 9 milioni di celle, 128 MiB |
 
 Gli 8 GiB sono circa il doppio dell'archivio osservato; i 768 MiB quasi il doppio dei 400 MiB entro cui l'archivio del 21 novembre è stato scaricato (un download che si decomprime oltre gli 8 GiB è comunque rifiutato dal limite complessivo). Restano invariati il numero di entry (128) e il rapporto di compressione (200) di ogni membro, i 512 MiB degli altri membri (`routes.txt`, `stops.txt`, `agency.txt`) e le 750.000 righe trattenute per tabella, il limite che applica anche ogni lettore del pack pubblicato.
 

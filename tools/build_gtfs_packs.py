@@ -91,7 +91,9 @@ MAX_RETAINED_BUILD_ROWS = 1_000_000
 MAX_CSV_COLUMNS = 48
 MAX_CSV_FIELD_UTF8_BYTES = 16 * 1024
 MAX_CSV_PHYSICAL_LINE_UTF8_BYTES = 256 * 1024
-MAX_RETAINED_BUILD_CELLS = 6_000_000
+# 8,000,000 since 7 December 2026: SNCF (504,247 stop times, 349,405 calendar exceptions) and Milano ATM (631,366 stop
+# times) held 6,000,002 and 6,000,007 cells under the former 6,000,000; the rows and bytes held stay bounded above.
+MAX_RETAINED_BUILD_CELLS = 8_000_000
 MAX_RETAINED_BUILD_UTF8_BYTES = 128 * 1024 * 1024
 # The large tables filter_archive reads row by row with a filter, retaining only the rows it keeps (MAX_RETAINED_*): the
 # ones a reviewed large archive (REVIEWED_LARGE_ARCHIVES) may have past MAX_ARCHIVE_MEMBER_BYTES and MAX_TABLE_ROWS.  Every
