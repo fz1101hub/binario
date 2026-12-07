@@ -32,13 +32,15 @@ class EmbeddedGtfsJourneyRealPacksTest {
     private val zone = ZoneId.of("Europe/Rome")
     /** A Tuesday inside the validity of every bundled pack. */
     private val tuesday = LocalDate.of(2026, 11, 24)
+    /** For the Domodossola EuroCity trains: the Trenitalia pin of 30 November has the morning EC 41 from 5 December only. */
+    private val wednesday = LocalDate.of(2026, 12, 9)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
-    private fun request(from: String, to: String, time: String) = JourneySearchRequest(
+    private fun request(from: String, to: String, time: String, day: LocalDate = tuesday) = JourneySearchRequest(
         origin = StationId(station(from).id),
         destination = StationId(station(to).id),
-        departureAt = ZonedDateTime.of(tuesday, LocalTime.parse(time), zone)
+        departureAt = ZonedDateTime.of(day, LocalTime.parse(time), zone)
     )
 
     private fun options(result: ProviderResult<List<JourneyOption>>): List<JourneyOption> =
@@ -89,7 +91,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
     }
 
     @Test fun `Domodossola to Milano adds the Trenitalia regionals to the EuroCity trains, each run once`() = runBlocking {
-        val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00")))
+        val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00", wednesday)))
         assertEquals(
             "REG 10217 Domodossola 07:25-09:10 Rho-Fiera Milano | RV 2017 Rho-Fiera Milano 09:31-09:49 Milano Centrale",
             found[0].summary()
