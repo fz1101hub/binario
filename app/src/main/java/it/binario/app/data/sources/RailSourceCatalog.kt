@@ -220,7 +220,7 @@ object RailSourceCatalog {
             countryCodes = setOf("IT"),
             coverage = "Treni Trenitalia nazionali, regionali e internazionali e bus di linea Trenitalia, orario programmato.",
             landingPage = uri("https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621"),
-            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/8987eb857ef038f020666640dd040a763b13de7c/gtfs-trenitalia.zip"),
+            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/fd8482a106ae09b9fe914bdb08770e6cb58ba068/gtfs-trenitalia.zip"),
             attribution = "Trenitalia S.p.A. via NAP CCISS (CAD art. 52, Reg. UE 2017/1926); GTFS © Clément Desouche, CC BY 4.0",
             notes = "Dati MMTIS ufficiali pubblicati in NeTEx sul National Access Point (dataset 1077621), convertiti in GTFS " +
                 "dalla comunità (deryclem/trenitalia-gtfs, CC BY 4.0). Data pack offline fissato a un commit e allo SHA-256 " +
