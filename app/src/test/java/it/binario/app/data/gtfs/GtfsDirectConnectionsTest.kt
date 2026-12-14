@@ -118,7 +118,8 @@ class GtfsDirectConnectionsTest {
         val stops = provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId(station("Brescia").id), null, wednesday)
             .map { it.name }
         assertEquals(listOf("Milano Centrale", "Brescia"), stops.take(2))
-        assertTrue(stops.containsAll(listOf("Milano Lambrate", "Treviglio", "Rovato")))
+        // The stations between are Trenord's: Trenitalia's 22 trains of 16 December run non-stop.
+        if (covers("lombardia-trenord-gtfs", wednesday)) assertTrue(stops.containsAll(listOf("Milano Lambrate", "Treviglio", "Rovato")))
         assertTrue("Verona Porta Nuova" !in stops)
         assertTrue(provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId("curated:none"), null, wednesday).isEmpty())
     }

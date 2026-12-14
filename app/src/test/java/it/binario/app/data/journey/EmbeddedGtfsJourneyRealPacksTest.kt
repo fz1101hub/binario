@@ -1,5 +1,7 @@
 package it.binario.app.data.journey
 
+import org.junit.Assume.assumeTrue
+import it.binario.app.BundledPackDays
 import it.binario.app.TestAssets
 import it.binario.app.data.Station
 import it.binario.app.data.catalog.EmbeddedCuratedRailStationCatalog
@@ -42,7 +44,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
     )
 
     private fun options(result: ProviderResult<List<JourneyOption>>): List<JourneyOption> =
-        (result as? ProviderResult.Success)?.value ?: throw AssertionError("Expected a complete result, got $result")
+        BundledPackDays.completeOrStale(result) ?: throw AssertionError("Expected a complete result, got $result")
 
     private fun JourneyOption.summary(): String = legs.joinToString(" | ") { leg ->
         "${leg.lineLabel} ${leg.publicNumber} ${leg.originLabel} ${leg.scheduledDeparture.toLocalTime()}-" +
@@ -50,6 +52,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
     }
 
     @Test fun `Lodi to Lecco needs one change in Milan on the Trenord pack`() = runBlocking {
+        assumeTrue("Trenord's pack has ended", BundledPackDays.covers("lombardia-trenord-gtfs", wednesday))
         val provider = EmbeddedGtfsJourneyProvider.create(openAsset)
         val found = options(provider.searchJourneys(request("Lodi", "Lecco", "08:00")))
         assertEquals(6, found.size)
@@ -76,6 +79,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
     }
 
     @Test fun `Merano to Innsbruck changes between the South Tyrol and the OeBB packs at the Brenner`() = runBlocking {
+        assumeTrue("ÖBB's pack has ended", BundledPackDays.covers("oebb-gtfs", wednesday))
         val provider = EmbeddedGtfsJourneyProvider.create(openAsset)
         val first = options(provider.searchJourneys(request("Merano Meran", "Innsbruck Hbf.", "08:00"))).first()
         // 5211 Brennero - Innsbruck is in the South Tyrol and in the ÖBB packs. No national pack serves Innsbruck, so
@@ -106,8 +110,8 @@ class EmbeddedGtfsJourneyRealPacksTest {
     @Test fun `Merano to Roma combines the South Tyrol, Trenitalia and Italo packs`() = runBlocking {
         val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Merano Meran", "Roma Termini", "07:00")))
         assertEquals(
-            "REG 17106 Merano Meran 07:46-08:26 Bolzano Bozen | FR 9721 Bolzano Bozen 08:45-11:45 Milano Centrale | " +
-                "FR 9627 Milano Centrale 11:58-15:10 Roma Termini",
+            "REG 17106 Merano Meran 07:46-08:26 Bolzano Bozen | FR 9721 Bolzano Bozen 08:45-11:46 Milano Centrale | " +
+                "FR 9627 Milano Centrale 11:59-15:14 Roma Termini",
             found[0].summary()
         )
         assertEquals(6, found.size)

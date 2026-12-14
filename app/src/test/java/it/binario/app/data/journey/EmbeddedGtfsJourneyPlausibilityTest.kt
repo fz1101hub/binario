@@ -1,5 +1,6 @@
 package it.binario.app.data.journey
 
+import it.binario.app.BundledPackDays
 import it.binario.app.TestAssets
 import it.binario.app.data.Station
 import it.binario.app.data.catalog.EmbeddedCuratedRailStationCatalog
@@ -83,10 +84,13 @@ class EmbeddedGtfsJourneyPlausibilityTest {
     }
 
     @Test fun `no night in a station when the first train of the morning arrives soon after`() {
-        val lodi = search("Lodi", "Lecco", "23:30")
-        assertTrue(lodi.isNotEmpty())
-        assertTrue(lodi.joinToString("\n") { it.summary() }, lodi.all { option -> option.waits().all { it <= 120 } })
-        assertTrue(lodi.none { it.lastOfServiceDay })
+        // Lodi - Lecco is Trenord's: checked while its pack runs on the day.
+        if (BundledPackDays.covers("lombardia-trenord-gtfs", wednesday)) {
+            val lodi = search("Lodi", "Lecco", "23:30")
+            assertTrue(lodi.isNotEmpty())
+            assertTrue(lodi.joinToString("\n") { it.summary() }, lodi.all { option -> option.waits().all { it <= 120 } })
+            assertTrue(lodi.none { it.lastOfServiceDay })
+        }
         val domodossola = search("Domodossola", "Bolzano Bozen", "07:00")
         assertTrue(domodossola.joinToString("\n") { it.summary() }, domodossola.all { option -> option.waits().all { it <= 120 } })
         val salerno = search("Milano Centrale", "Salerno", "18:00")
