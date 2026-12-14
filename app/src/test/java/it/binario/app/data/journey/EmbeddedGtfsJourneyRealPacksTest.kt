@@ -122,12 +122,16 @@ class EmbeddedGtfsJourneyRealPacksTest {
         // Nuova: it is that station, so there is no walk between two names of it and the change keeps the large hub's
         // 10 minutes.
         assertTrue(found.flatMap { it.legs }.none { it.mode == LegMode.WALK })
-        val viaVerona = found.single { option -> option.legs.any { it.publicNumber == "81" } }
-        assertEquals(
-            "REG 17118 Merano Meran 10:46-11:26 Bolzano Bozen | EC 81 Bolzano Bozen 11:31-12:59 Verona Porta Nuova | " +
-                "Italo 8959 Verona Porta Nuova 14:22-17:40 Roma Termini",
-            viaVerona.summary()
-        )
+        // In the 2026 timetable the EC 81 (Bolzano 11:31 - Verona 12:59) met the Italo 8959 there; the South Tyrol pack's
+        // 2027 timetable has no EC 81 (its EuroCity trains are 80, 82-89 and 1281). Whichever EuroCity an option takes
+        // to Verona Porta Nuova, the change there keeps the large hub's 10 minutes.
+        for (option in found) {
+            option.legs.filter { it.mode != LegMode.WALK }.zipWithNext { arriving, leaving ->
+                if (arriving.lineLabel == "EC" && arriving.destinationLabel == "Verona Porta Nuova") {
+                    assertTrue(option.summary(), java.time.Duration.between(arriving.scheduledArrival, leaving.scheduledDeparture).toMinutes() >= 10)
+                }
+            }
+        }
     }
 
     @Test fun `Venezia to Cortina takes the ItaloBus from Mestre`() = runBlocking {
