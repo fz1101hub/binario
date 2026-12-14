@@ -6,9 +6,9 @@ A ``workflow_dispatch`` of ``.github/workflows/punctuality.yml`` with ``print_st
 ``BINARIO_DONE <nonce> 1`` (``tools/ci_log_frames.py``, shared with ``tools/apply_ci_gtfs_refresh.py``).  This helper:
 
 1. reads the log (``--run RUN_ID``, ``--job JOB_ID`` or ``--log FILE`` saved before); with ``--run``/``--job`` the run
-   must be a ``workflow_dispatch`` of ``punctuality.yml`` on the current branch whose ``head_sha`` is ``HEAD`` or one
-   of its ancestors, every step up to ``Print the punctuality statistics`` must have succeeded and the single frame
-   must lie inside that step's time window;
+   must be a ``workflow_dispatch`` of ``punctuality.yml`` on the current branch or on ``main`` (``STATS_BRANCHES``)
+   whose ``head_sha`` is ``HEAD`` or one of its ancestors, every step up to ``Print the punctuality statistics`` must
+   have succeeded and the single frame must lie inside that step's time window;
 2. requires exactly the one file ``punctuality/stats_v1.json.gz``, with its printed size and SHA-256, valid for
    ``tools/build_punctuality_stats.py --check`` and with at least one train; a window ending before the one already
    in the repository is refused unless ``--allow-older``, and more than 30 % fewer trains or samples (stop samples
@@ -40,11 +40,17 @@ PRINT_STEPS: Mapping[str, str] = {"punctuality": "Print the punctuality statisti
 ApplyError = frames.ApplyError
 # A week with holidays, a strike or a timetable change has fewer trains; a restarted collection has far fewer.
 MAX_SHRINK_PERCENT = 30
+# A dispatch restores the newest punctuality-raw- cache of its own branch before the default branch's: on the default
+# branch it reads the observations of every scheduled collection, while on a working branch it reads the cache its own
+# previous dispatch saved, a week of scheduled collections behind (7 December 2026 -> 14 December: 920,876 -> 532,035
+# samples).  So the weekly dispatch runs on main, and its print is applied to a branch that contains its commit.
+STATS_BRANCHES = frozenset({"main"})
 
 
 def fetch_logs(repo: str, run_id: str | None, job_ids: Sequence[str], *, git: frames.LocalGit,
                api: Callable[[str], bytes] = frames.gh_api) -> list[tuple[str, str, frames.Window | None]]:
-    return frames.fetch_logs(repo, run_id, job_ids, workflow_path=WORKFLOW_PATH, print_steps=PRINT_STEPS, git=git, api=api)
+    return frames.fetch_logs(repo, run_id, job_ids, workflow_path=WORKFLOW_PATH, print_steps=PRINT_STEPS, git=git, api=api,
+                             other_branches=STATS_BRANCHES)
 
 
 def printed_statistics(logs: Sequence[tuple[str, frames.Window | None]]) -> bytes:

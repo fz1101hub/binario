@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-14",
   "purpose": "Offline GTFS data packs validated in Binario source test",
   "refreshCadence": "every-timetable-change",
   "filteringVersion": 2,
@@ -23,9 +23,9 @@
       "attribution": "Open Data Hub Alto Adige / STA — CC0",
       "licence": "CC0 1.0",
       "licenceEvidence": "https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables (Open Data Hub Alto Adige); CC0 nell'attribuzione del manifest e CC0 1.0 nella policy iOS (ios/Resources/binario_gtfs_source_policy_v1.json)",
-      "sha256": "14c8342f2ab51e238328a16ba17d74f7a0bc900125c0d346bf7e6d38f749908a",
-      "lastServiceDate": "2026-12-12",
-      "fullServiceUntil": "2026-12-12",
+      "sha256": "c94301101d6697872f8b7cd3acd5c46a03b9734d9ebeb7a8ec81688e1c372b59",
+      "lastServiceDate": "2027-12-11",
+      "fullServiceUntil": "2027-12-11",
       "notes": "Refreshed from the official STA raw endpoint on 2026-08-15 and filtered offline to standard and extended railway route types. Includes 161 rail routes, 3,791 trips and 277 referenced stops. The current realtime sample contained only non-rail entities, so no rail trip match was expected in that snapshot.",
       "filter": {
         "kind": "gtfs-rail-route-types",
@@ -134,8 +134,8 @@
           "199"
         ]
       },
-      "sourceArchiveSha256": "6b5bdfc1f72d9966c60f59d25ddba802e5d1b77ba21ba9c07a296a7f2059bbba",
-      "contentSha256": "920e373385af96d80119f311df1d6bea1cdd32a01e05e87ba235493fb023ffe4"
+      "sourceArchiveSha256": "4bbf65327ff9492e542755ff19bfa8bd2457eb37738f4c2be4c2c7c998bab1d0",
+      "contentSha256": "17578812d05d52efe060ab80c96f733d0418f962dc50868c6bfb9e606a8cfdf6"
     },
     {
       "sourceId": "arst-gtfs",
@@ -145,7 +145,7 @@
       "attribution": "ARST S.p.A.",
       "licence": "CC BY 4.0",
       "licenceEvidence": "https://www.sardegnamobilita.it/open-data (dati ARST, CC BY 4.0), evidenza registrata per arst-metro-gtfs in tools/transit_packs.json, che legge lo stesso GTFS https://arstspa.info/arst-cagliari-it.zip",
-      "sha256": "9d122bb3a25aaaccfab1e946d24ca0cae8870d9f868cf2402aceced13a5dea98",
+      "sha256": "5a275f02c4f767cf22b11262d3cb97e81f18cce6994b57ac06fc106ab334bca5",
       "lastServiceDate": "2026-12-31",
       "fullServiceUntil": "2026-12-31",
       "notes": "Multimodal feed with four route_type=2 rail routes; only rail-relevant records must be surfaced.",
@@ -256,25 +256,20 @@
           "199"
         ]
       },
-      "sourceArchiveSha256": "e1bc6af9ebdc8a442d952e33d44d6eaad228f718067b0331054e6fb0f7e4b4a4",
-      "contentSha256": "e0f5821c5049231a4e1fffaad568a84718655df7914d643b6a2e93377a6372f0"
+      "sourceArchiveSha256": "802c2f14d0d8de9617523338bf862cb12a23d145ab2793b79ef7718748ae3413",
+      "contentSha256": "a1f2e0cfef41c152810292ba6936385454d13e0cf8f6852d44a5d69d66c741ae"
     },
     {
       "sourceId": "ch-otd-gtfs",
       "asset": "gtfs/ch-otd-gtfs.zip",
-      "sourceUrl": "https://data.opentransportdata.swiss/de/dataset/timetable-2026-gtfs2020/permalink",
-      "nextTimetable": {
-        "from": "2026-12-13",
-        "sourceUrl": "https://data.opentransportdata.swiss/de/dataset/timetable-2027-gtfs2020/permalink",
-        "landingPage": "https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020"
-      },
+      "sourceUrl": "https://data.opentransportdata.swiss/de/dataset/timetable-2027-gtfs2020/permalink",
       "accessMode": "OPEN_DIRECT",
       "attribution": "Open Data Platform Mobility Switzerland / SBB Infrastructure",
       "licence": "opendata.swiss terms_by — uso libero, anche commerciale, con obbligo di citare la fonte",
       "licenceEvidence": "https://ckan.opendata.swiss/dataset/fahrplan-2026-gtfs2020 (condizioni https://opendata.swiss/terms-of-use#terms_by; una risorsa 2025 della stessa serie è etichettata «Open use. Must provide the source» / «Commercial Allowed, Reference Required»); ridistribuzione confermata dal titolare il 22 novembre 2026",
-      "sha256": "8d79e5f99112c4eb3a9d51edc4e4a44a19bdd457d0ea60ff6d22e7fccbaeefc4",
-      "lastServiceDate": "2026-12-12",
-      "fullServiceUntil": "2026-12-12",
+      "sha256": "3a692cf0d4bd08d84aae12783e352ff27fbe83dff81e5bb9fe8dd7848ccc0f83",
+      "lastServiceDate": "2027-01-25",
+      "fullServiceUntil": "2027-01-25",
       "notes": "Filtered offline to rail route types. Includes 407 rail routes, 24,019 trips and 3,114 referenced stops; contains Swiss and transborder services to be filtered by service leg when presented in Italy.",
       "filter": {
         "kind": "gtfs-rail-route-types",
@@ -386,15 +381,15 @@
           "rule": "frontalieri-corridors-v1"
         }
       },
-      "sourceArchiveSha256": "fb7c91d68e1387a5b94df785468a882fb1c65de5a8422d9c1e7546704bc1c0b2",
-      "contentSha256": "0e0040ca351a19d0835f77ebb0797beadcca594832f6c3563a3b88c9108af9a2",
+      "sourceArchiveSha256": "eec3a31940eeaecbf373fcbc065516a65e984dd245ef0282a721b44475327a4c",
+      "contentSha256": "701a20ef1f11669eeec3a60dcf0bfb58aace73f8cca6c1f85682896bd746ccd8",
       "fullPack": {
         "path": "data/gtfs-foreign/android/ch-otd-gtfs.zip",
-        "sha256": "c93f2ed2bf868d4e65180470e21e3738d0b8dbf50efd66b926ffb4a2800e4c82",
-        "sizeBytes": 3320121,
-        "contentSha256": "e5d91035e132a05a7a6cce3fb7536e95b269a8fdc0c19b62f559de0787f419c3",
-        "lastServiceDate": "2026-12-12",
-        "fullServiceUntil": "2026-12-12"
+        "sha256": "0ff8bb0c2f9338f7f3445095cbc6378805ff547b00101266b9efaf1d7966b28d",
+        "sizeBytes": 4613831,
+        "contentSha256": "01904e0036a34670a51ff3ad55050795a73feaae7738486797f17381b2254008",
+        "lastServiceDate": "2027-01-25",
+        "fullServiceUntil": "2027-01-25"
       }
     },
     {
@@ -522,21 +517,21 @@
     {
       "sourceId": "italo-gtfs",
       "asset": "gtfs/italo-gtfs.zip",
-      "sourceUrl": "https://raw.githubusercontent.com/deryclem/italo-gtfs/f40a09e107f9a6f143a077ad3d8447f028da1704/gtfs-italo.zip",
+      "sourceUrl": "https://raw.githubusercontent.com/deryclem/italo-gtfs/6336e31b624c14efdca080964e424f3b6bb09af1/gtfs-italo.zip",
       "accessMode": "OPEN_DIRECT",
       "attribution": "Italo S.p.A. (NTV) via NAP CCISS (CAD art. 52, Reg. UE 2017/1926) — conversione GTFS © Clément Desouche, CC BY 4.0",
       "licence": "Dati aperti NAP CCISS (art. 52 c. 2 CAD, Reg. UE 2017/1926); conversione GTFS CC BY 4.0",
       "licenceEvidence": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124 (dataset ufficiale); conversione https://github.com/deryclem/italo-gtfs, CC BY 4.0 (upstream.licence)",
-      "sha256": "dc147d382cffea8a3b35a2ae88e7efdb8a6ed7fcfadeb9c2f32dd235f2a4ae5e",
-      "lastServiceDate": "2026-12-12",
-      "fullServiceUntil": "2026-12-12",
-      "notes": "Official Italo NeTEx timetable published on Italy's National Access Point (CCISS dataset 1814124), converted to GTFS weekly by deryclem/italo-gtfs (CC BY 4.0). Pinned to the upstream commit of 2026-11-23. Italo trains and ItaloBus (route_type 3) are kept; shapes.txt, derived from OpenStreetMap (ODbL), is never shipped. Scheduled times only; the calendar ends with the timetable change of December 2026.",
+      "sha256": "5484c84e6c42dd7cf995a3223bd2a3cb606a162370697a30b52b5ed71a48077c",
+      "lastServiceDate": "2027-06-12",
+      "fullServiceUntil": "2027-03-31",
+      "notes": "Official Italo NeTEx timetable published on Italy's National Access Point (CCISS dataset 1814124), converted to GTFS weekly by deryclem/italo-gtfs (CC BY 4.0). Pinned to the upstream commit of 2026-12-07. Italo trains and ItaloBus (route_type 3) are kept; shapes.txt, derived from OpenStreetMap (ODbL), is never shipped. Scheduled times only; the calendar ends with the timetable change of December 2026.",
       "upstream": {
         "kind": "github-commit",
         "repository": "https://github.com/deryclem/italo-gtfs",
-        "commit": "f40a09e107f9a6f143a077ad3d8447f028da1704",
+        "commit": "6336e31b624c14efdca080964e424f3b6bb09af1",
         "path": "gtfs-italo.zip",
-        "archiveSha256": "4e34eeb6cf0556adb59c454be2bcbbda748333ec88573247c058e2b9753e5015",
+        "archiveSha256": "f7ad096746eb4a2801b5826da1ac31e72e53c2f17fc71a9542094e44d7dc581b",
         "licence": "CC BY 4.0",
         "officialDataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124"
       },
@@ -648,8 +643,8 @@
           "199"
         ]
       },
-      "sourceArchiveSha256": "4e34eeb6cf0556adb59c454be2bcbbda748333ec88573247c058e2b9753e5015",
-      "contentSha256": "4a2d22274dd90cfb2f0b8ff41a62bf67637e3a2f13e1fe6b20783f4d387bd045"
+      "sourceArchiveSha256": "f7ad096746eb4a2801b5826da1ac31e72e53c2f17fc71a9542094e44d7dc581b",
+      "contentSha256": "a7d57388aa49c72d91e365892e3135e5c1f3fc5ba58b0b4fe881c11d205d94f7"
     },
     {
       "sourceId": "lombardia-trenord-gtfs",
@@ -914,7 +909,7 @@
       "attribution": "SNCF Open Data",
       "licence": "SNCF Open Data — licenza con attribuzione (data.gouv.fr: «Other (Attribution)»)",
       "licenceEvidence": "https://www.data.gouv.fr/datasets/horaires-sncf e https://transport.data.gouv.fr/resources/83582 (risorsa «Réseau SNCF TGV, Intercités et TER»); ridistribuzione confermata dal titolare il 22 novembre 2026; testo integrale delle condizioni non leggibile dall'ambiente di sviluppo",
-      "sha256": "d81e49d89414bd24253ed3ce1201983b91f9dedf78ccc9b4c72c7c1748ffa900",
+      "sha256": "e36843852b9d92640c2ecad8110f5d5877196f3217129d5cc503bfe91e79455b",
       "lastServiceDate": "2027-05-31",
       "fullServiceUntil": "2027-05-31",
       "notes": "Static timetable pack; filter to services with Italian legs before showing to users.",
@@ -1028,13 +1023,13 @@
           "rule": "frontalieri-corridors-v1"
         }
       },
-      "sourceArchiveSha256": "b8b71ac5ee52414c2ee85b0e033293a138269d412676d9447694807bd68b3730",
-      "contentSha256": "42c7f6d688467cae32b0d231ac2c163ab9925284212779a2574627dbac247026",
+      "sourceArchiveSha256": "e8216c08063f64615e1b8461b5066be5f6b68dbac64470251db34ca0391522a6",
+      "contentSha256": "90e4aaba9678c0c31ce7d482a2dfd3ac067b44d9953831c42413ccc85e993832",
       "fullPack": {
         "path": "data/gtfs-foreign/android/sncf-gtfs.zip",
-        "sha256": "ff3f4db3429b37d48f5cde2f353536017925009b08f77c2e13f365f0d9a2a04f",
-        "sizeBytes": 5627048,
-        "contentSha256": "58a251966cfb18202504bedf310648e4a3d95f4d0fc694a04f79a3800f3b5799",
+        "sha256": "863f2b50124621490ef0aa195a0c84dc7a6cc63102f3259b10dabce842e4d51b",
+        "sizeBytes": 4496043,
+        "contentSha256": "92c01d77c6a5c86376166a9a41d314254f56fadd4be947867a9e310900856318",
         "lastServiceDate": "2027-05-31",
         "fullServiceUntil": "2027-05-31"
       }
@@ -1071,14 +1066,14 @@
       "asset": "gtfs/trenitalia-france-gtfs.zip",
       "sourceUrl": "https://www.data.gouv.fr/api/1/datasets/r/bdecea2c-ebc9-4f22-812d-927e4a2e4bad",
       "accessMode": "OPEN_DIRECT",
-      "attribution": "Trenitalia France — dati del 2026-12-07",
+      "attribution": "Trenitalia France — dati del 2026-12-14",
       "attributionDated": true,
       "licence": "Licence Ouverte / Open Licence 2.0 (Etalab, etalab-2.0): riuso e ridistribuzione liberi, anche commerciali, citando la fonte «Trenitalia France» e la data dell'ultimo aggiornamento",
       "licenceEvidence": "https://transport.data.gouv.fr/datasets/horaires-des-trains-trenitalia-france (licenza etalab-2.0 indicata per il dataset, anche nell'elenco dei feed di Transitous consultato nel novembre 2026; la scheda non è raggiungibile dall'ambiente di sviluppo); testo della licenza https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
       "notes": "Orario statico pubblicato da Trenitalia France sul punto di accesso nazionale francese: Frecciarossa Parigi – Lione – Chambéry – Modane – Torino – Milano e, se presenti, Parigi – Lione – Marsiglia; filtrato ai route_type ferroviari e incluso intero. Le stesse corse sono anche nel pack trenitalia-gtfs (NAP italiano, 76 corse con fermate francesi nel novembre 2026): la copia del pack nazionale viene prima (PlannedPackOrder) e le copie uguali sono unite.",
-      "sha256": "ccb98c979311f4e5348046fc0768b24910eef6db2edb17bc64337134cb58c0e8",
-      "lastServiceDate": "2027-06-06",
-      "fullServiceUntil": "2027-06-06",
+      "sha256": "df48ac2bdcedb484d6ffbbdef575a70154a4d3d66d71353d690a2883121b2193",
+      "lastServiceDate": "2027-06-13",
+      "fullServiceUntil": "2027-06-13",
       "filter": {
         "kind": "gtfs-rail-route-types",
         "description": "route_type GTFS ferroviari standard ed estesi (2, 100-199).",
@@ -1186,27 +1181,27 @@
           "199"
         ]
       },
-      "sourceArchiveSha256": "5a41224af1a23f944c24a0e2ed06ef5f1d412718815e2cb0db9878042700190b",
-      "contentSha256": "00d657dc19158221be10afde8cb1abc671de1caee572c0f3fafb43bd9e5ca2a8"
+      "sourceArchiveSha256": "6da486e05270242f5d3548d4c86fe928e4b9194f084ba5a4848d2b9cae83a35d",
+      "contentSha256": "24120cc326223989576b39baaa756feef36224a6a324fe9446adb8f570015517"
     },
     {
       "sourceId": "trenitalia-gtfs",
       "asset": "gtfs/trenitalia-gtfs.zip",
-      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/fd8482a106ae09b9fe914bdb08770e6cb58ba068/gtfs-trenitalia.zip",
+      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/b6a29dbc9b1bf08af72b8f0287584a581b03f121/gtfs-trenitalia.zip",
       "accessMode": "OPEN_DIRECT",
       "attribution": "Trenitalia S.p.A. via NAP CCISS (CAD art. 52, Reg. UE 2017/1926) — conversione GTFS © Clément Desouche, CC BY 4.0",
       "licence": "Dati aperti NAP CCISS (art. 52 c. 2 CAD, Reg. UE 2017/1926); conversione GTFS CC BY 4.0",
       "licenceEvidence": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621 (dataset ufficiale); conversione https://github.com/deryclem/trenitalia-gtfs, CC BY 4.0 (upstream.licence)",
-      "sha256": "2fe778f0776cea5cbf727f79f62b2da5c493bc47906dca88949427074d60c343",
-      "lastServiceDate": "2027-12-11",
-      "fullServiceUntil": "2027-12-11",
-      "notes": "Official Trenitalia NeTEx timetable published on Italy's National Access Point (CCISS dataset 1077621), converted to GTFS weekly by deryclem/trenitalia-gtfs (CC BY 4.0). Pinned to the upstream commit of 2026-11-30. Rail routes and Trenitalia's own scheduled buses (route_type 3) are kept; shapes.txt is never shipped. Scheduled times only.",
+      "sha256": "0e9792e3c1222c69d1cd6bd3e71a2873c5beac88cf6b7c7ff7e9bad5a13bb461",
+      "lastServiceDate": "2027-06-12",
+      "fullServiceUntil": "2027-06-12",
+      "notes": "Official Trenitalia NeTEx timetable published on Italy's National Access Point (CCISS dataset 1077621), converted to GTFS weekly by deryclem/trenitalia-gtfs (CC BY 4.0). Pinned to the upstream commit of 2026-12-07. Rail routes and Trenitalia's own scheduled buses (route_type 3) are kept; shapes.txt is never shipped. Scheduled times only.",
       "upstream": {
         "kind": "github-commit",
         "repository": "https://github.com/deryclem/trenitalia-gtfs",
-        "commit": "fd8482a106ae09b9fe914bdb08770e6cb58ba068",
+        "commit": "b6a29dbc9b1bf08af72b8f0287584a581b03f121",
         "path": "gtfs-trenitalia.zip",
-        "archiveSha256": "bf015d86802400f7ac76a48eae85a96083c2b5dbad2899a520188d1ce28d3dda",
+        "archiveSha256": "55710b61713087fe434b5c8cabbdceb383d57124e3284df89e3c15a0dfb6c698",
         "licence": "CC BY 4.0",
         "officialDataset": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621"
       },
@@ -1318,8 +1313,8 @@
           "199"
         ]
       },
-      "sourceArchiveSha256": "bf015d86802400f7ac76a48eae85a96083c2b5dbad2899a520188d1ce28d3dda",
-      "contentSha256": "23f80a1f585ae1a402d9c60f57ef5e1579ba698a3bf6dd5ab08d48168be48418"
+      "sourceArchiveSha256": "55710b61713087fe434b5c8cabbdceb383d57124e3284df89e3c15a0dfb6c698",
+      "contentSha256": "33af55cf1ee4fc3b1a8ffb43774cf0f135838d4933bada6ca07db3a3bf671133"
     },
     {
       "sourceId": "trentino-gtfs",
