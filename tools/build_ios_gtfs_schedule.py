@@ -1506,23 +1506,48 @@ def sharing_pairs(runs: Sequence[ItineraryRun]) -> list[tuple[int, int]]:
 def align_copy_departures(runs: Sequence[ItineraryRun], pairs: Sequence[tuple[int, int]] | None = None) -> dict[tuple[str, int], int]:
     """``finishStopTimes``: the copies of a run often lose a dwell another copy still has (Italo's 9939 leaves Roma
     Termini at 17:30, as the itineraries boarding it there say, while its own trip says 17:19); every trip takes the
-    latest departure the trips of the same run publish for a stop. The changed departures, by (trip, stop_sequence)."""
-    changed: dict[tuple[str, int], int] = {}
+    latest departure the trips of the same run publish for a stop. The changed departures, by (trip, stop_sequence).
+
+    In any order of the pairs (Android visits them in hash order): every pair's offset is found on the published times
+    first; the stops the pairs tie together (the last stop of the shorter trip aside) form groups, and each departure
+    of a group becomes the group's latest one unless that comes after the trip's own next arrival.  (Raising the
+    departures pair by pair let the order decide, on Italo's timetable of 7 December 2026, three to five of them.)"""
+    parent: dict[tuple[int, int], tuple[int, int]] = {}
+
+    def find(node: tuple[int, int]) -> tuple[int, int]:
+        root = node
+        while parent.get(root, root) != root:
+            root = parent[root]
+        while node != root:
+            parent[node], node = root, parent.get(node, root)
+        return root
+
+    links: list[tuple[tuple[int, int], tuple[int, int]]] = []
     for first_index, second_index in (sharing_pairs(runs) if pairs is None else pairs):
         first, second = runs[first_index], runs[second_index]
-        inner, outer = (first, second) if len(first.stops) <= len(second.stops) else (second, first)
+        inner_index, outer_index = (first_index, second_index) if len(first.stops) <= len(second.stops) else (second_index, first_index)
+        inner, outer = runs[inner_index], runs[outer_index]
         offset = inner.offset_in(outer)
         if offset < 0:
             continue
         # The last stop of the shorter trip has no departure of its own.
-        for position in range(len(inner.stops) - 1):
-            latest = max(inner.departures[position], outer.departures[offset + position])
-            if latest > inner.arrivals[position + 1]:
-                continue
-            for run, at in ((inner, position), (outer, offset + position)):
-                if run.departures[at] != latest:
-                    run.departures[at] = latest
-                    changed[(run.trip_id, run.sequences[at])] = latest
+        links += [((inner_index, position), (outer_index, offset + position)) for position in range(len(inner.stops) - 1)]
+    for left, right in links:
+        roots = sorted((find(left), find(right)))
+        if roots[0] != roots[1]:
+            parent[roots[1]] = roots[0]
+    nodes = sorted({node for link in links for node in link})
+    latest: dict[tuple[int, int], int] = {}
+    for run_index, position in nodes:
+        root = find((run_index, position))
+        latest[root] = max(latest.get(root, runs[run_index].departures[position]), runs[run_index].departures[position])
+    changed: dict[tuple[str, int], int] = {}
+    for run_index, position in nodes:
+        run = runs[run_index]
+        value = latest[find((run_index, position))]
+        if value != run.departures[position] and value <= run.arrivals[position + 1]:
+            run.departures[position] = value
+            changed[(run.trip_id, run.sequences[position])] = value
     return changed
 
 def itinerary_kept_before(kept: ItineraryRun, copy: ItineraryRun) -> bool:
