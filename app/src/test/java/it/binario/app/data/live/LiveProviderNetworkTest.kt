@@ -58,8 +58,15 @@ class LiveProviderNetworkTest {
             assertEquals("Mendrisio native identity changed", "S13143", stops.singleOrNull { it.optString("stazione").equals("MENDRISIO", true) }?.optString("id"))
         }
         val assets = listOf(File("src/main/assets"), File("app/src/main/assets")).first { it.isDirectory }
-        val static = EmbeddedGtfsRouteAdapter({ File(assets, it).inputStream() },
-            packs = it.binario.app.data.gtfs.EmbeddedGtfsPacks.all.filter { it.sourceId.value == "lombardia-trenord-gtfs" })
+        val trenord = it.binario.app.data.gtfs.EmbeddedGtfsPacks.all.filter { it.sourceId.value == "lombardia-trenord-gtfs" }
+        // The scheduled probe reads Trenord's bundled pack for today: once the pack has ended (12 December 2026, before
+        // Trenord published its 2027 timetable) there is no service to probe until the next refresh brings one.
+        val ended = trenord.mapNotNull { it.lastServiceDate }.firstOrNull { it.isBefore(now.atZone(zone).toLocalDate()) }
+        if (ended != null) {
+            println("LIVE_ACCEPTANCE Cross-border scheduled probe skipped: Trenord's pack ended on $ended")
+            return@runBlocking
+        }
+        val static = EmbeddedGtfsRouteAdapter({ File(assets, it).inputStream() }, packs = trenord)
         val route = it.binario.app.data.SavedRoute("cross-border-probe", "Milano–Mendrisio",
             it.binario.app.data.Station("S01700", "Milano Centrale", "Milano", railwayCode = "S01700"),
             it.binario.app.data.Station("NC000977", "Mendrisio", "Mendrisio"))
