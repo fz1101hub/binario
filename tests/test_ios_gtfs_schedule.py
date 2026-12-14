@@ -974,8 +974,8 @@ class RenonRailwayTest(unittest.TestCase):
 class TrenitaliaFranceIndexTest(unittest.TestCase):
     """Trenitalia France's pack, bundled whole on the iPhone as a foreign operator's pack (coded stations only): the
     shipped index keeps every trip of the pack that calls at a coded station (the Paris – Milano trips on their Italian
-    stations, and since the timetable of 30 November 2026 the Paris – Modane ones on Modane, a station of the Italian
-    catalogue), and names no uncoded French one."""
+    stations while the feed has them, and the Paris – Modane ones on Modane, a station of the Italian catalogue), and
+    names no uncoded French one."""
 
     PACK = ROOT / "app/src/main/assets/gtfs/trenitalia-france-gtfs.zip"
     INDEX = ROOT / "ios/Resources/binario_gtfs_schedule_v1.sqlite.zlib"
@@ -1010,8 +1010,12 @@ class TrenitaliaFranceIndexTest(unittest.TestCase):
                 )}
             finally:
                 connection.close()
+        # Since 14 December 2026 the feed's trips from France end at Modane (no Paris – Milano trip calls at Oulx, Torino
+        # or Milano): every coded station the pack names is bound, Modane always.
+        self.assertIn("Modane", bound)
         for name, station_id in self.ITALIAN.items():
-            self.assertEqual(station_id, bound[name], name)
+            if name in bound:
+                self.assertEqual(station_id, bound[name], name)
         # Uncoded catalogue stations stay unnamed; Lyon Part-Dieu has a Trenitalia location id.
         self.assertIsNone(bound["Paris-Gare-de-Lyon"])
         self.assertIsNone(bound["Chambéry-Challes-les-Eaux"])
