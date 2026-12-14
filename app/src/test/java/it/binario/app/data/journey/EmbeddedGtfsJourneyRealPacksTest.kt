@@ -30,14 +30,12 @@ class EmbeddedGtfsJourneyRealPacksTest {
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A Tuesday inside the validity of every bundled pack. */
-    private val tuesday = LocalDate.of(2026, 11, 24)
-    /** For the Domodossola EuroCity trains: the Trenitalia pin of 30 November has the morning EC 41 from 5 December only. */
-    private val wednesday = LocalDate.of(2026, 12, 9)
+    /** A weekday of the 2027 timetable (Wednesday 16 December 2026), after the refresh of 14 December. */
+    private val wednesday = LocalDate.of(2026, 12, 16)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
-    private fun request(from: String, to: String, time: String, day: LocalDate = tuesday) = JourneySearchRequest(
+    private fun request(from: String, to: String, time: String, day: LocalDate = wednesday) = JourneySearchRequest(
         origin = StationId(station(from).id),
         destination = StationId(station(to).id),
         departureAt = ZonedDateTime.of(day, LocalTime.parse(time), zone)
@@ -91,12 +89,12 @@ class EmbeddedGtfsJourneyRealPacksTest {
     }
 
     @Test fun `Domodossola to Milano adds the Trenitalia regionals to the EuroCity trains, each run once`() = runBlocking {
-        val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00", wednesday)))
+        val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00")))
         assertEquals(
-            "REG 10217 Domodossola 07:25-09:10 Rho-Fiera Milano | RV 2017 Rho-Fiera Milano 09:31-09:49 Milano Centrale",
+            "REG 10217 Domodossola 07:25-09:10 Rho-Fiera Milano | RV 2017 Rho-Fiera Milano 09:31-09:46 Milano Centrale",
             found[0].summary()
         )
-        assertEquals("EC 41 Domodossola 08:17-09:50 Milano Centrale", found[1].summary())
+        assertEquals("EC 41 Domodossola 08:17-09:51 Milano Centrale", found[1].summary())
         // EC 41 is in the Swiss and in the Trenitalia pack: one option, from the Trenitalia pack (a national pack serves
         // both Domodossola and Milano, so the national packs come first).
         assertEquals(1, found.count { option -> option.legs.any { it.publicNumber == "41" } })

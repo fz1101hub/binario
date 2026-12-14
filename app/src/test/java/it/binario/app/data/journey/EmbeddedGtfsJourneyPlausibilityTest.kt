@@ -31,8 +31,8 @@ class EmbeddedGtfsJourneyPlausibilityTest {
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val byId: Map<String, Station> by lazy { stations.associateBy(Station::id) }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A weekday (Wednesday 9 December 2026, after the refresh of 7 December whose packs keep trips from 5 December) inside the validity of every bundled pack. */
-    private val wednesday = LocalDate.of(2026, 12, 9)
+    /** A weekday (Wednesday 16 December 2026, the first week of the 2027 timetable, after the refresh of 14 December) inside the validity of every bundled pack. */
+    private val wednesday = LocalDate.of(2026, 12, 16)
     private val provider by lazy { EmbeddedGtfsJourneyProvider.create(openAsset) }
 
     private fun station(name: String): Station = stations.firstOrNull { it.name == name } ?: stations.first { it.name.equals(name, ignoreCase = true) }

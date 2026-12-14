@@ -44,8 +44,8 @@ class EmbeddedGtfsBorderZoneTest {
     private val openAsset = { path: String -> TestAssets.open(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A weekday (Wednesday 9 December 2026, after the refresh of 7 December whose packs keep trips from 5 December) inside the validity of every bundled pack (as in EmbeddedGtfsJourneyRealPacksTest). */
-    private val wednesday = LocalDate.of(2026, 12, 9)
+    /** A weekday (Wednesday 16 December 2026, the first week of the 2027 timetable, after the refresh of 14 December) inside the validity of every bundled pack (as in EmbeddedGtfsJourneyRealPacksTest). */
+    private val wednesday = LocalDate.of(2026, 12, 16)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
@@ -187,7 +187,7 @@ class EmbeddedGtfsBorderZoneTest {
     /**
      * Maccagno has two catalogue entries 300 m apart (S13653 and S19005); the tools' matcher and the Android one place the
      * Swiss stop at different ones. Whichever the station search offers, the bundled Swiss subset still finds the TILO S30
-     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Wednesday 9 December 2026.
+     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Wednesday 16 December 2026.
      */
     @Test
     fun `a search to either Maccagno entry finds the TILO trains of the Swiss subset`() = runBlocking {

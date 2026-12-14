@@ -22,18 +22,24 @@ import org.junit.Test
 
 /**
  * «Collegamenti diretti» and the stations of a route, on the planner's day arrays. The real-pack checks use the packs
- * and the catalogue shipped in the APK on Wednesday 9 December 2026 (inside every rail pack's validity): a pack refresh may
+ * and the catalogue shipped in the APK on Wednesday 16 December 2026 (inside every rail pack's validity): a pack refresh may
  * change the counts, never the structure checked here.
  */
 class GtfsDirectConnectionsTest {
     // Foreign packs read whole (the full ZIP once the APK bundles their border subset): trains beyond the zone stay.
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
-    private val wednesday = LocalDate.of(2026, 12, 9)
+    private val wednesday = LocalDate.of(2026, 12, 16)
     // Milano ATM's feed ended on 30 November and its next one, holding more stop times than a pack may, was not built on
     // 7 December: the metro checks read the last weekday of the bundled ATM pack.
     private val atmDay = LocalDate.of(2026, 11, 30)
     private val provider by lazy { EmbeddedGtfsJourneyProvider.create(openAsset) }
+
+    /** The bundled pack runs on [day]: a pack whose next timetable is not published yet has no trains that day. */
+    private fun covers(sourceId: String, day: LocalDate): Boolean =
+        (EmbeddedGtfsPacks.all + EmbeddedGtfsPacks.urban).filter { it.sourceId.value == sourceId }.any { pack ->
+            pack.lastServiceDate?.let { !day.isAfter(it) } ?: true
+        }
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
@@ -46,19 +52,23 @@ class GtfsDirectConnectionsTest {
         assertTrue(result.rail.size > 250)
         assertEquals(result.rail.sortedByDescending { it.runs }.map { it.runs }, result.rail.map { it.runs })
         assertTrue(result.rail.none { it.stationId == milano.id } && result.urban.none { it.stationId == milano.id })
-        // Frecciarossa and Italo, each train once: 79 a day from 05:10 to 20:40, the fastest in 2 h 50 min. (They were
-        // 81 while the Italo 13:40 and 14:40 also counted under the number of an itinerary's first train.)
+        // Frecciarossa and Italo, each train once: 79 a day from 05:09 to 20:39 in the 2027 timetable, the fastest in
+        // 2 h 59 min (05:10 to 20:40 and 2 h 50 min in the 2026 one).
         with(result.rail("Roma Termini")) {
             assertEquals("curated:S08409", stationId)
             assertEquals(79, runs)
-            assertEquals(5 * 60 + 10, firstDepartureMinute)
-            assertEquals(20 * 60 + 40, lastDepartureMinute)
-            assertEquals(170, fastestMinutes)
+            assertEquals(5 * 60 + 9, firstDepartureMinute)
+            assertEquals(20 * 60 + 39, lastDepartureMinute)
+            assertEquals(179, fastestMinutes)
             assertTrue(lines.isEmpty() && boardingStop == null && !urban)
         }
-        with(result.rail("Bergamo")) {
-            assertEquals(19, runs)
-            assertEquals(48, fastestMinutes)
+        // Trenord's pack ended on 12 December 2026, before its 2027 timetable was published: Bergamo is checked while
+        // the bundled pack runs on the day (19 trains, the fastest in 48 min, on 9 December).
+        if (covers("lombardia-trenord-gtfs", wednesday)) {
+            with(result.rail("Bergamo")) {
+                assertEquals(19, runs)
+                assertEquals(48, fastestMinutes)
+            }
         }
         // A night run of the service day keeps its minute after midnight.
         assertTrue(result.rail("Milano Lambrate").lastDepartureMinute < 24 * 60)
@@ -78,17 +88,17 @@ class GtfsDirectConnectionsTest {
         val result = provider.directConnections(StationId(station("Roma Termini").id), null, wednesday)
         with(result.rail("Napoli Centrale")) {
             // 28 Italo trains, each once whatever the itinerary copies of the pack, and 69 Trenitalia trains on Wednesday
-            // 9 December (96 on Monday 30 November, the day used before the refresh of 7 December dropped it).
+            // 16 December, as on the 9th, the day used before the refresh of 14 December dropped it.
             assertEquals(97, runs)
             assertEquals(68, fastestMinutes)
         }
         with(result.rail("Fiumicino Aeroporto")) {
-            assertEquals(68, runs) // 69 on 30 November
+            assertEquals(68, runs)
             assertEquals(32, fastestMinutes)
         }
-        assertEquals(result.rail("Milano Centrale").firstDepartureMinute, 5 * 60 + 38) // 05:10 on 30 November
+        assertEquals(result.rail("Milano Centrale").firstDepartureMinute, 5 * 60 + 6) // 05:38 on 9 December
         // The Rome metro is a personal-build pack; the JVM tests run the personal (debug) build.
-        if (EmbeddedGtfsPacks.urban.any { it.sourceId.value == "roma-mobilita-gtfs" }) {
+        if (EmbeddedGtfsPacks.urban.any { it.sourceId.value == "roma-mobilita-gtfs" } && covers("roma-mobilita-gtfs", wednesday)) {
             assertEquals(listOf("A"), result.urban.single { it.name == "Barberini" }.lines)
         }
         // Asked again: the day arrays are cached.
