@@ -208,11 +208,16 @@ class ApplyPunctualityTest(unittest.TestCase):
         self.assertEqual("repos/owner/repo/actions/jobs/70/logs", calls[-1])
         self.assertEqual(self.data, apply.printed_statistics([(text, window) for _, text, window in logs]))
         self.assertEqual(1, len(apply.fetch_logs("owner/repo", None, ["70"], git=git, api=self.api(run, jobs, []))))
+        # A dispatch on main reads the observations of every scheduled collection: its print applies to a branch that
+        # contains its commit.
+        on_main = dict(run, path=".github/workflows/punctuality.yml@refs/heads/main", head_branch="main")
+        self.assertEqual(["70"], [job for job, _, _ in apply.fetch_logs("owner/repo", "7", [], git=git, api=self.api(on_main, jobs, []))])
         refusals = {
             "invece di .github/workflows/punctuality.yml": dict(run, path=".github/workflows/gtfs-assets-ci.yml"),
             "workflow_dispatch": dict(run, event="schedule"),
-            "branch": dict(run, head_branch="main"),
+            "branch": dict(run, head_branch="other/branch"),
             "antenato": dict(run, head_sha="e" * 40),
+            "non è HEAD": dict(on_main, head_sha="e" * 40),
         }
         for message, bad_run in refusals.items():
             with self.subTest(message=message), self.assertRaisesRegex(apply.ApplyError, message):
