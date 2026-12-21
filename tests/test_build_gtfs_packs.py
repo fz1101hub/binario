@@ -2752,6 +2752,27 @@ class ReviewedLargeArchiveTest(unittest.TestCase):
         if ends[0] < runs_from:
             self.assertLess(reviewed_result.filter_metadata["counts"]["trips"], len(trips.rows))
 
+    def test_the_published_trenord_pack_keeps_the_same_trips_and_days_on_both_paths(self) -> None:
+        # Trenord is reviewed for its calendar (REVIEWED_LARGE_ARCHIVES): its published pack, filtered again from the last
+        # day of its median trip on the reviewed and on the default path, keeps the same trips on the same days.
+        trenord = "lombardia-trenord-gtfs"
+        pack = ASSETS / "lombardia-trenord-gtfs.zip"
+        with zipfile.ZipFile(pack) as archive:
+            calendar = builder.read_table(archive, "calendar.txt") or builder.empty_calendar()
+            exceptions = builder.read_table(archive, "calendar_dates.txt") or builder.empty_calendar_dates()
+            trips = builder.read_table(archive, "trips.txt", required=True)
+        assert trips is not None
+        days = builder.service_days(calendar, exceptions, trenord)
+        ends = sorted(max(days[row["service_id"]]) for row in trips.rows if days.get(row["service_id"]))
+        runs_from = ends[len(ends) // 2]
+        with mock.patch.object(builder, "REVIEWED_LARGE_ARCHIVES", {trenord: builder.LargeArchiveReview(
+                "fixture", builder.DEFAULT_MAX_DOWNLOAD_BYTES, builder.MAX_ARCHIVE_UNCOMPRESSED_BYTES,
+                builder.MAX_ARCHIVE_MEMBER_BYTES, builder.MAX_TABLE_ROWS)}):
+            reviewed, _, _ = self.filter(pack, trenord, runs_from=runs_from, name="trenord-reviewed.zip")
+        with mock.patch.object(builder, "REVIEWED_LARGE_ARCHIVES", {}):
+            default, _, _ = self.filter(pack, trenord, runs_from=runs_from, name="trenord-default.zip")
+        assert_same_pack_but_calendars(self, default, reviewed, runs_from)
+
     def test_refresh_downloads_each_source_under_its_own_cap(self) -> None:
         manifest = {"packs": [
             {"sourceId": SWISS, "asset": f"gtfs/{SWISS}.zip", "sourceUrl": "https://example.test/ch.zip", "accessMode": "OPEN_DIRECT"},
@@ -2766,8 +2787,20 @@ class ReviewedLargeArchiveTest(unittest.TestCase):
 
 
 class ReviewedLargeArchiveRegistryTest(unittest.TestCase):
-    def test_only_switzerland_is_reviewed_and_its_limits_are_an_exception_to_the_defaults(self) -> None:
-        self.assertEqual({SWISS}, set(builder.REVIEWED_LARGE_ARCHIVES))
+    def test_trenord_is_reviewed_for_its_calendar_within_the_default_limits(self) -> None:
+        review = builder.REVIEWED_LARGE_ARCHIVES["lombardia-trenord-gtfs"]
+        self.assertIn("calendar_dates.txt", review.reason)
+        self.assertEqual(
+            (builder.DEFAULT_MAX_DOWNLOAD_BYTES, builder.MAX_ARCHIVE_UNCOMPRESSED_BYTES, builder.MAX_ARCHIVE_MEMBER_BYTES,
+             builder.MAX_TABLE_ROWS, None, None, None, None),
+            (review.max_download_bytes, review.max_uncompressed_bytes, review.max_streamed_member_bytes,
+             review.max_streamed_table_rows, review.max_retained_rows, review.max_retained_cells,
+             review.max_retained_utf8_bytes, review.horizon_days),
+        )
+        self.assertNotIn("lombardia-trenord-gtfs", builder.ITINERARY_COPY_SOURCES)
+
+    def test_switzerland_and_trenord_are_reviewed_and_the_swiss_limits_are_an_exception_to_the_defaults(self) -> None:
+        self.assertEqual({SWISS, "lombardia-trenord-gtfs"}, set(builder.REVIEWED_LARGE_ARCHIVES))
         review = builder.REVIEWED_LARGE_ARCHIVES[SWISS]
         self.assertIn("4,6 GB", review.reason)
         self.assertGreater(review.max_uncompressed_bytes, builder.MAX_ARCHIVE_UNCOMPRESSED_BYTES)
