@@ -71,9 +71,6 @@ android {
         abortOnError = true
         warningsAsErrors = true
         checkReleaseBuilds = true
-        // As in the app module: the dependency set is upgraded as one coordinated Android toolchain change, so a
-        // library's release day (androidx.activity 1.13.1, 21 December 2026) must not turn the watch's lint red.
-        disable += "GradleDependency"
         // The wrapper-version check reports the Gradle wrapper as soon as a newer
         // patch release exists. Wrapper bumps are deliberate and checksum-pinned;
         // Gradle's release day must not turn the release gate red.
