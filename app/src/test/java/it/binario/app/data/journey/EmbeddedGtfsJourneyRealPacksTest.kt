@@ -94,11 +94,13 @@ class EmbeddedGtfsJourneyRealPacksTest {
 
     @Test fun `Domodossola to Milano adds the Trenitalia regionals to the EuroCity trains, each run once`() = runBlocking {
         val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00")))
-        // Trenord's 2027 timetable adds the RE4 Domodossola - Milano, first; then Trenitalia's regionals and EuroCity.
+        // Trenord's 2027 timetable adds the RE4 Domodossola - Milano, first; the EuroCity trains follow. (The REG 10217 +
+        // RV 2017 of 07:25, still in Trenitalia's pack, no longer makes the options: the RE4 2417 leaves later and
+        // arrives first.)
         assertEquals("RE4 2417 Domodossola 07:56-09:36 Milano Centrale", found[0].summary())
         val summaries = found.map { it.summary() }
-        assertTrue(summaries.toString(), "REG 10217 Domodossola 07:25-09:10 Rho-Fiera Milano | RV 2017 Rho-Fiera Milano 09:31-09:49 Milano Centrale" in summaries)
         assertTrue(summaries.toString(), "EC 41 Domodossola 08:17-09:51 Milano Centrale" in summaries)
+        assertTrue(summaries.toString(), found.any { option -> option.legs.any { it.runId!!.value.startsWith("lombardia-trenord-gtfs:") } })
         // EC 41 is in the Swiss and in the Trenitalia pack: one option, from the Trenitalia pack (a national pack serves
         // both Domodossola and Milano, so the national packs come first).
         assertEquals(1, found.count { option -> option.legs.any { it.publicNumber == "41" } })
