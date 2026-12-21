@@ -3553,9 +3553,14 @@ def corridor_report(source_id: str, subset: Path, full_pack: Path, catalogue: fo
     with zipfile.ZipFile(subset) as archive:
         validate_archive_limits(archive)
         subset_calls, _ = _calls_by_trip(archive, relevant)
-    names = {row.get("stop_id", ""): row.get("stop_name", "") for row in stops.rows}
-    gaps = sorted(f"{corridor}: {names.get(stop_id, '')} ({stop_id})"
-                  for corridor, stop_id in foreign.stretch_gaps(source_id, zone, sequences.values()))
+    places = {row.get("stop_id", ""): (row.get("stop_name", ""), row.get("stop_lat", ""), row.get("stop_lon", "")) for row in stops.rows}
+
+    def gap(corridor: str, stop_id: str) -> str:
+        # The entry CORRIDORS needs, with the published position: the archive is read only on the CI runners.
+        name, latitude, longitude = places.get(stop_id, ("", "", ""))
+        return f'{corridor}: {name} ({stop_id}; stop("{name}", {latitude}, {longitude}))'
+
+    gaps = sorted(gap(corridor, stop_id) for corridor, stop_id in foreign.stretch_gaps(source_id, zone, sequences.values()))
     measured = tuple(
         (label, foreign.pair_trip_count(full_calls.values(), end, stations),
          foreign.pair_trip_count(subset_calls.values(), end, stations))
