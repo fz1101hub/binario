@@ -32,8 +32,8 @@ class EmbeddedGtfsJourneyRealPacksTest {
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A weekday of the 2027 timetable (Wednesday 16 December 2026), after the refresh of 14 December. */
-    private val wednesday = LocalDate.of(2026, 12, 16)
+    /** A winter weekday of the 2027 timetable (Wednesday 13 January 2027), inside every refreshed pack. */
+    private val wednesday = LocalDate.of(2027, 1, 13)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
@@ -95,7 +95,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
     @Test fun `Domodossola to Milano adds the Trenitalia regionals to the EuroCity trains, each run once`() = runBlocking {
         val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00")))
         assertEquals(
-            "REG 10217 Domodossola 07:25-09:10 Rho-Fiera Milano | RV 2017 Rho-Fiera Milano 09:31-09:46 Milano Centrale",
+            "REG 10217 Domodossola 07:25-09:10 Rho-Fiera Milano | RV 2017 Rho-Fiera Milano 09:31-09:49 Milano Centrale",
             found[0].summary()
         )
         assertEquals("EC 41 Domodossola 08:17-09:51 Milano Centrale", found[1].summary())

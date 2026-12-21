@@ -22,14 +22,14 @@ import org.junit.Test
 
 /**
  * «Collegamenti diretti» and the stations of a route, on the planner's day arrays. The real-pack checks use the packs
- * and the catalogue shipped in the APK on Wednesday 16 December 2026 (inside every rail pack's validity): a pack refresh may
+ * and the catalogue shipped in the APK on Wednesday 13 January 2027 (inside every rail pack's validity): a pack refresh may
  * change the counts, never the structure checked here.
  */
 class GtfsDirectConnectionsTest {
     // Foreign packs read whole (the full ZIP once the APK bundles their border subset): trains beyond the zone stay.
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
-    private val wednesday = LocalDate.of(2026, 12, 16)
+    private val wednesday = LocalDate.of(2027, 1, 13)
     // Milano ATM's feed ended on 30 November and its next one, holding more stop times than a pack may, was not built on
     // 7 December: the metro checks read the last weekday of the bundled ATM pack.
     private val atmDay = LocalDate.of(2026, 11, 30)
@@ -52,22 +52,22 @@ class GtfsDirectConnectionsTest {
         assertTrue(result.rail.size > 250)
         assertEquals(result.rail.sortedByDescending { it.runs }.map { it.runs }, result.rail.map { it.runs })
         assertTrue(result.rail.none { it.stationId == milano.id } && result.urban.none { it.stationId == milano.id })
-        // Frecciarossa and Italo, each train once: 79 a day from 05:09 to 20:39 in the 2027 timetable, the fastest in
-        // 2 h 59 min (05:10 to 20:40 and 2 h 50 min in the 2026 one).
+        // Frecciarossa and Italo, each train once: 80 a day from 05:09 to 20:39 on 13 January 2027 (79 in December), the
+        // fastest in 2 h 59 min (05:10 to 20:40 and 2 h 50 min in the 2026 timetable).
         with(result.rail("Roma Termini")) {
             assertEquals("curated:S08409", stationId)
-            assertEquals(79, runs)
+            assertEquals(80, runs)
             assertEquals(5 * 60 + 9, firstDepartureMinute)
             assertEquals(20 * 60 + 39, lastDepartureMinute)
             assertEquals(179, fastestMinutes)
             assertTrue(lines.isEmpty() && boardingStop == null && !urban)
         }
-        // Trenord's pack ended on 12 December 2026, before its 2027 timetable was published: Bergamo is checked while
-        // the bundled pack runs on the day (19 trains, the fastest in 48 min, on 9 December).
+        // Trenord's trains, checked while its bundled pack runs on the day (its 2026 pack ended on 12 December, a week
+        // before the 2027 one was published): 19 to Bergamo, the fastest in 49 min (48 in the 2026 timetable).
         if (covers("lombardia-trenord-gtfs", wednesday)) {
             with(result.rail("Bergamo")) {
                 assertEquals(19, runs)
-                assertEquals(48, fastestMinutes)
+                assertEquals(49, fastestMinutes)
             }
         }
         // A night run of the service day keeps its minute after midnight.
@@ -88,7 +88,7 @@ class GtfsDirectConnectionsTest {
         val result = provider.directConnections(StationId(station("Roma Termini").id), null, wednesday)
         with(result.rail("Napoli Centrale")) {
             // 28 Italo trains, each once whatever the itinerary copies of the pack, and 69 Trenitalia trains on Wednesday
-            // 16 December, as on the 9th, the day used before the refresh of 14 December dropped it.
+            // 13 January 2027, as on 16 and 9 December.
             assertEquals(97, runs)
             assertEquals(68, fastestMinutes)
         }
@@ -118,7 +118,7 @@ class GtfsDirectConnectionsTest {
         val stops = provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId(station("Brescia").id), null, wednesday)
             .map { it.name }
         assertEquals(listOf("Milano Centrale", "Brescia"), stops.take(2))
-        // The stations between are Trenord's: Trenitalia's 22 trains of 16 December run non-stop.
+        // The stations between are Trenord's: Trenitalia's trains run non-stop (22 on 16 December).
         if (covers("lombardia-trenord-gtfs", wednesday)) assertTrue(stops.containsAll(listOf("Milano Lambrate", "Treviglio", "Rovato")))
         assertTrue("Verona Porta Nuova" !in stops)
         assertTrue(provider.directRunStations(StationId(station("Milano Centrale").id), null, StationId("curated:none"), null, wednesday).isEmpty())

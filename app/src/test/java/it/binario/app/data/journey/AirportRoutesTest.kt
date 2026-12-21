@@ -35,11 +35,11 @@ class AirportRoutesTest {
     private val stations: Map<String, Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load().associateBy(Station::id) }
     private val zone = ZoneId.of("Europe/Rome")
     /**
-     * A weekday of the 2027 timetable (Wednesday 16 December 2026): the packs refreshed on 14 December keep no trip
-     * before the 12th. A route whose packs have all ended (Trenord's Malpensa Express, until Trenord publishes its 2027
+     * A winter weekday of the 2027 timetable (Wednesday 13 January 2027): the packs refreshed each week keep no
+     * trip before their build. A route whose packs have all ended (Trenord's Malpensa Express, until Trenord publishes its 2027
      * timetable) waits for the refresh that brings them.
      */
-    private val weekday = LocalDate.of(2026, 12, 16)
+    private val weekday = LocalDate.of(2027, 1, 13)
     private val storePacks: List<EmbeddedGtfsPack> = EmbeddedGtfsPacks.forBuild(personalSources = false)
     private val provider by lazy {
         EmbeddedGtfsJourneyProvider.create(openAsset, storePacks.filterNot(EmbeddedGtfsPack::isUrban) + storePacks.filter(EmbeddedGtfsPack::isUrban))

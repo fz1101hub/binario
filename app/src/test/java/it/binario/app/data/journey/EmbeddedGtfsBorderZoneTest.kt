@@ -45,16 +45,19 @@ class EmbeddedGtfsBorderZoneTest {
     private val openAsset = { path: String -> TestAssets.open(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A weekday (Wednesday 16 December 2026, the first week of the 2027 timetable, after the refresh of 14 December) inside the validity of every bundled pack (as in EmbeddedGtfsJourneyRealPacksTest). */
-    private val wednesday = LocalDate.of(2026, 12, 16)
+    /** A weekday (Wednesday 13 January 2027, a winter weekday inside every refreshed pack, stable for several weekly refreshes) inside the validity of every bundled pack (as in EmbeddedGtfsJourneyRealPacksTest). */
+    private val wednesday = LocalDate.of(2027, 1, 13)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
-    private fun request(from: Station, to: Station, time: String = "08:00") = JourneySearchRequest(
+    private fun request(from: Station, to: Station, time: String = "08:00", day: LocalDate = wednesday) = JourneySearchRequest(
         origin = StationId(from.id),
         destination = StationId(to.id),
-        departureAt = ZonedDateTime.of(wednesday, LocalTime.parse(time), zone)
+        departureAt = ZonedDateTime.of(day, LocalTime.parse(time), zone)
     )
+
+    /** The Luino - Cadenazzo line has no train from 27 December 2026 to 28 January 2027 in the Swiss 2027 timetable. */
+    private val luinoLineDay = LocalDate.of(2027, 1, 29)
 
     private fun options(result: ProviderResult<List<JourneyOption>>): List<JourneyOption> = when (result) {
         is ProviderResult.Success -> result.value
@@ -190,7 +193,7 @@ class EmbeddedGtfsBorderZoneTest {
     /**
      * Maccagno has two catalogue entries 300 m apart (S13653 and S19005); the tools' matcher and the Android one place the
      * Swiss stop at different ones. Whichever the station search offers, the bundled Swiss subset still finds the TILO S30
-     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Wednesday 16 December 2026.
+     * trains of the Luino – Cadenazzo corridor: trip 25361, Cadenazzo 08:04 – Maccagno 08:34 on Friday 29 January 2027.
      */
     @Test
     fun `a search to either Maccagno entry finds the TILO trains of the Swiss subset`() = runBlocking {
@@ -202,7 +205,7 @@ class EmbeddedGtfsBorderZoneTest {
         val cadenazzo = station("Cadenazzo")
         val provider = EmbeddedGtfsJourneyProvider.create(openAsset, listOf(asBundled("ch-otd-gtfs")))
         for (end in maccagno) {
-            val found = options(provider.searchJourneys(request(cadenazzo, end)))
+            val found = options(provider.searchJourneys(request(cadenazzo, end, day = luinoLineDay)))
             val leg = found.flatMap { it.legs }.firstOrNull { it.publicNumber == "25361" }
             assertTrue("${end.id}: the S30 25361 of 08:04 is found: ${found.map { option -> option.legs.map { it.publicNumber } }}", leg != null)
         }
