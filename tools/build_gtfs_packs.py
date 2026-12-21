@@ -105,7 +105,8 @@ STREAMED_TABLES = frozenset({
 
 @dataclass(frozen=True)
 class LargeArchiveReview:
-    """The reviewed limits of a source whose complete archive is larger than the default ones (``reason`` says why).
+    """The reviewed limits of a source whose complete archive is larger than the default ones, or whose calendar the
+    default build would hold row by row past MAX_RETAINED_TABLE_ROWS (``reason`` says why).
 
     They replace, for that source only, MAX_ARCHIVE_UNCOMPRESSED_BYTES (``max_uncompressed_bytes``), and for the
     STREAMED_TABLES only MAX_ARCHIVE_MEMBER_BYTES (``max_streamed_member_bytes``) and MAX_TABLE_ROWS
@@ -211,6 +212,19 @@ REVIEWED_LARGE_ARCHIVES: Mapping[str, LargeArchiveReview] = {
         max_retained_cells=9_000_000,
         max_service_days=100_000_000,
         horizon_days=42,
+    ),
+    "lombardia-trenord-gtfs": LargeArchiveReview(
+        reason=(
+            "Orario Trenord 2027 (dati.lombardia.it, archivio del 21 dicembre 2026): calendar_dates.txt elenca ogni "
+            "giorno di ogni servizio per l'anno intero, oltre le 750.000 righe di una tabella che la build normale "
+            "terrebbe una per una (3.101 corse). L'archivio resta nei limiti predefiniti, che valgono anche qui; la "
+            "build rivista legge il calendario in bitmap e lo scrive nella forma esatta più corta (compact_calendars), "
+            "con le stesse corse negli stessi giorni dal giorno di costruzione."
+        ),
+        max_download_bytes=DEFAULT_MAX_DOWNLOAD_BYTES,
+        max_uncompressed_bytes=MAX_ARCHIVE_UNCOMPRESSED_BYTES,
+        max_streamed_member_bytes=MAX_ARCHIVE_MEMBER_BYTES,
+        max_streamed_table_rows=MAX_TABLE_ROWS,
     ),
 }
 
@@ -3553,9 +3567,14 @@ def corridor_report(source_id: str, subset: Path, full_pack: Path, catalogue: fo
     with zipfile.ZipFile(subset) as archive:
         validate_archive_limits(archive)
         subset_calls, _ = _calls_by_trip(archive, relevant)
-    names = {row.get("stop_id", ""): row.get("stop_name", "") for row in stops.rows}
-    gaps = sorted(f"{corridor}: {names.get(stop_id, '')} ({stop_id})"
-                  for corridor, stop_id in foreign.stretch_gaps(source_id, zone, sequences.values()))
+    places = {row.get("stop_id", ""): (row.get("stop_name", ""), row.get("stop_lat", ""), row.get("stop_lon", "")) for row in stops.rows}
+
+    def gap(corridor: str, stop_id: str) -> str:
+        # The entry CORRIDORS needs, with the published position: the archive is read only on the CI runners.
+        name, latitude, longitude = places.get(stop_id, ("", "", ""))
+        return f'{corridor}: {name} ({stop_id}; stop("{name}", {latitude}, {longitude}))'
+
+    gaps = sorted(gap(corridor, stop_id) for corridor, stop_id in foreign.stretch_gaps(source_id, zone, sequences.values()))
     measured = tuple(
         (label, foreign.pair_trip_count(full_calls.values(), end, stations),
          foreign.pair_trip_count(subset_calls.values(), end, stations))

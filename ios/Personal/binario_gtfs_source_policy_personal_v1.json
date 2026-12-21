@@ -39,10 +39,10 @@
     },
     {
       "accessMode": "OPEN_DIRECT",
-      "landingPage": "https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020",
+      "landingPage": "https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020",
       "licence": "opendata.swiss terms_by — uso libero, anche commerciale, con obbligo di citare la fonte",
       "sourceId": "ch-otd-gtfs",
-      "sourceUrl": "https://data.opentransportdata.swiss/de/dataset/timetable-2026-gtfs2020/permalink"
+      "sourceUrl": "https://data.opentransportdata.swiss/de/dataset/timetable-2027-gtfs2020/permalink"
     },
     {
       "accessMode": "OPEN_DIRECT",
@@ -98,7 +98,7 @@
       "landingPage": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124",
       "licence": "Dati aperti NAP CCISS (art. 52 c. 2 CAD, Reg. UE 2017/1926); conversione GTFS CC BY 4.0",
       "sourceId": "italo-gtfs",
-      "sourceUrl": "https://raw.githubusercontent.com/deryclem/italo-gtfs/f40a09e107f9a6f143a077ad3d8447f028da1704/gtfs-italo.zip"
+      "sourceUrl": "https://raw.githubusercontent.com/deryclem/italo-gtfs/b0af725b2f1142eb604a4c9bebab43d95461dcc6/gtfs-italo.zip"
     },
     {
       "accessMode": "OPEN_DIRECT",
@@ -175,7 +175,7 @@
       "landingPage": "https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621",
       "licence": "Dati aperti NAP CCISS (art. 52 c. 2 CAD, Reg. UE 2017/1926); conversione GTFS CC BY 4.0",
       "sourceId": "trenitalia-gtfs",
-      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/fd8482a106ae09b9fe914bdb08770e6cb58ba068/gtfs-trenitalia.zip"
+      "sourceUrl": "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/04ea7590aea2acc130542addb26d7e38c85f1f47/gtfs-trenitalia.zip"
     },
     {
       "accessMode": "OPEN_DIRECT",

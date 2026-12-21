@@ -1293,24 +1293,69 @@ class EmbeddedGtfsRouteAdapter(
          * another copy of the same run still has: Italo's 9939 leaves Roma Termini at 17:30, as the itineraries that
          * board it there say, while its own trip says 17:19, its arrival. Every trip takes the latest departure the
          * trips of the same run publish for a stop, once, when the pack is read.
+         *
+         * In any order of the pairs, as the iOS index builder (tools/build_ios_gtfs_schedule.py, align_copy_departures):
+         * every pair's offset is found on the published times first; the stops the pairs tie together (the last stop of
+         * the shorter trip aside) form groups, and each departure of a group becomes the group's latest one unless that
+         * comes after the trip's own next arrival. (Raising the departures pair by pair let the hash order decide, on
+         * Italo's timetable of 7 December 2026, three to five of them.)
          */
         fun finishStopTimes() {
             if (!itineraryCopies) return
             val runs = railRuns { true }
+            val indexOf = java.util.IdentityHashMap<RunOfDay, Int>(runs.size)
+            runs.forEachIndexed { index, run -> indexOf[run] = index }
+            // A stop of a trip: the trip's position in [runs] in the high half, the stop's position in the low half.
+            fun node(run: Int, position: Int): Long = (run.toLong() shl 32) or position.toLong()
+            val parent = HashMap<Long, Long>()
+            fun find(start: Long): Long {
+                var root = start
+                while (true) {
+                    val up = parent[root] ?: break
+                    if (up == root) break
+                    root = up
+                }
+                var current = start
+                while (current != root) {
+                    val up = parent[current] ?: break
+                    parent[current] = root
+                    current = up
+                }
+                return root
+            }
+            val left = ArrayList<Long>()
+            val right = ArrayList<Long>()
             forEachSharingPair(runs) { first, second ->
                 val (inner, outer) = if (first.stops.size <= second.stops.size) first to second else second to first
                 val offset = inner.offsetIn(outer)
                 if (offset < 0) return@forEachSharingPair
+                val innerIndex = indexOf.getValue(inner)
+                val outerIndex = indexOf.getValue(outer)
                 // The last stop of the shorter trip has no departure of its own.
                 for (position in 0 until inner.stops.size - 1) {
-                    val latest = maxOf(inner.departures[position], outer.departures[offset + position])
-                    if (latest > inner.arrivals[position + 1]) continue
-                    for ((run, at) in listOf(inner to position, outer to offset + position)) {
-                        if (run.departures[at] == latest) continue
-                        run.departures[at] = latest
-                        stopTimes.setDeparture(run.entries[at], latest)
-                    }
+                    left += node(innerIndex, position)
+                    right += node(outerIndex, offset + position)
                 }
+            }
+            for (link in left.indices) {
+                val a = find(left[link])
+                val b = find(right[link])
+                if (a != b) parent[maxOf(a, b)] = minOf(a, b)
+            }
+            fun departure(stop: Long): Int = runs[(stop ushr 32).toInt()].departures[(stop and 0xFFFFFFFFL).toInt()]
+            val nodes = (left + right).toSortedSet()
+            val latest = HashMap<Long, Int>()
+            for (stop in nodes) {
+                val root = find(stop)
+                latest[root] = maxOf(latest[root] ?: departure(stop), departure(stop))
+            }
+            for (stop in nodes) {
+                val run = runs[(stop ushr 32).toInt()]
+                val at = (stop and 0xFFFFFFFFL).toInt()
+                val value = latest.getValue(find(stop))
+                if (value == run.departures[at] || value > run.arrivals[at + 1]) continue
+                run.departures[at] = value
+                stopTimes.setDeparture(run.entries[at], value)
             }
         }
 

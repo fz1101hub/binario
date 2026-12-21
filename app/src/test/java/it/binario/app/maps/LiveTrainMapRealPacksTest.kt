@@ -20,8 +20,8 @@ class LiveTrainMapRealPacksTest {
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
 
-    /** A weekday (Wednesday 9 December 2026, after the refresh of 7 December whose packs keep trips from 5 December) inside the validity of every bundled pack. */
-    private val wednesday = LocalDate.of(2026, 12, 9)
+    /** A weekday (Wednesday 13 January 2027, a winter weekday inside every refreshed pack, stable for several weekly refreshes) inside the validity of every bundled pack. */
+    private val wednesday = LocalDate.of(2027, 1, 13)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 

@@ -197,15 +197,16 @@ def local_git(root: Path) -> LocalGit:
     return LocalGit(branch, head, lambda sha: git("merge-base", "--is-ancestor", sha, "HEAD").returncode == 0)
 
 
-def check_run(run: Mapping[str, Any], git: LocalGit, workflow_path: str) -> None:
-    """The run is a dispatch of ``workflow_path`` on this branch, at HEAD or an ancestor of it."""
+def check_run(run: Mapping[str, Any], git: LocalGit, workflow_path: str, other_branches: frozenset[str] = frozenset()) -> None:
+    """The run is a dispatch of ``workflow_path`` on this branch (or on one of ``other_branches``), at HEAD or an
+    ancestor of it."""
     run_id = run.get("id")
     path = str(run.get("path") or "").split("@", 1)[0]
     if path != workflow_path:
         raise ApplyError(f"run {run_id}: workflow {path or '?'} invece di {workflow_path}")
     if run.get("event") != "workflow_dispatch":
         raise ApplyError(f"run {run_id}: evento {run.get('event')!r}, serve un workflow_dispatch")
-    if run.get("head_branch") != git.branch:
+    if run.get("head_branch") != git.branch and run.get("head_branch") not in other_branches:
         raise ApplyError(f"run {run_id}: branch {run.get('head_branch')!r}, quella locale è {git.branch!r}")
     sha = str(run.get("head_sha") or "")
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or not git.contains(sha):
@@ -247,6 +248,7 @@ def fetch_logs(
     print_steps: Mapping[str, str],
     git: LocalGit,
     api: Callable[[str], bytes] = gh_api,
+    other_branches: frozenset[str] = frozenset(),
 ) -> list[tuple[str, str, Window | None]]:
     """The log of every print job of the run (or of the named jobs) with its print-step window, after binding the
     run to this branch and commit."""
@@ -267,7 +269,7 @@ def fetch_logs(
             raise ApplyError(f"job {job.get('id')}: run sconosciuta")
         if owner_run not in runs:
             runs[owner_run] = json.loads(api(f"repos/{repo}/actions/runs/{owner_run}"))
-            check_run(runs[owner_run], git, workflow_path)
+            check_run(runs[owner_run], git, workflow_path, other_branches)
         window = print_window(job, print_steps)
         if window is None:
             continue

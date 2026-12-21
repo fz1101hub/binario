@@ -182,7 +182,9 @@ CORRIDORS: Mapping[str, tuple[Corridor, ...]] = {
                 stop("Gagnone-Orcesco", 46.128610, 8.419613), station("NC000151", "Druogno"),
                 stop("S. Maria Maggiore", 46.136447, 8.460594), stop("Prestinone", 46.133042, 8.479512),
                 stop("Zornasco", 46.129705, 8.490804), station("NC000237", "Malesco"), station("NC000361", "Re"),
-                stop("Folsogno-Dissimo", 46.134374, 8.558106), stop("Camedo", 46.154751, 8.610945),
+                stop("Folsogno-Dissimo", 46.134374, 8.558106),
+                # A stop of the 2027 timetable (archive of 19 December 2026), between Folsogno-Dissimo and Camedo.
+                stop("Isella-Olgia", 46.139124, 8.576216), stop("Camedo", 46.154751, 8.610945),
                 stop("Palagnedra", 46.161104, 8.630807), stop("Verdasio", 46.165211, 8.649204),
                 stop("Corcapolo", 46.168769, 8.675830), stop("Intragna", 46.177659, 8.702268),
                 stop("Cavigliano", 46.183760, 8.721204), stop("Verscio", 46.184563, 8.729478),

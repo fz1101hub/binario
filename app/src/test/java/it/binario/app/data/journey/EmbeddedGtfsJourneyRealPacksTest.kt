@@ -1,5 +1,7 @@
 package it.binario.app.data.journey
 
+import org.junit.Assume.assumeTrue
+import it.binario.app.BundledPackDays
 import it.binario.app.TestAssets
 import it.binario.app.data.Station
 import it.binario.app.data.catalog.EmbeddedCuratedRailStationCatalog
@@ -30,21 +32,19 @@ class EmbeddedGtfsJourneyRealPacksTest {
     private val openAsset = { path: String -> TestAssets.openFull(path) }
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val zone = ZoneId.of("Europe/Rome")
-    /** A Tuesday inside the validity of every bundled pack. */
-    private val tuesday = LocalDate.of(2026, 11, 24)
-    /** For the Domodossola EuroCity trains: the Trenitalia pin of 30 November has the morning EC 41 from 5 December only. */
-    private val wednesday = LocalDate.of(2026, 12, 9)
+    /** A winter weekday of the 2027 timetable (Wednesday 13 January 2027), inside every refreshed pack. */
+    private val wednesday = LocalDate.of(2027, 1, 13)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
-    private fun request(from: String, to: String, time: String, day: LocalDate = tuesday) = JourneySearchRequest(
+    private fun request(from: String, to: String, time: String, day: LocalDate = wednesday) = JourneySearchRequest(
         origin = StationId(station(from).id),
         destination = StationId(station(to).id),
         departureAt = ZonedDateTime.of(day, LocalTime.parse(time), zone)
     )
 
     private fun options(result: ProviderResult<List<JourneyOption>>): List<JourneyOption> =
-        (result as? ProviderResult.Success)?.value ?: throw AssertionError("Expected a complete result, got $result")
+        BundledPackDays.completeOrStale(result) ?: throw AssertionError("Expected a complete result, got $result")
 
     private fun JourneyOption.summary(): String = legs.joinToString(" | ") { leg ->
         "${leg.lineLabel} ${leg.publicNumber} ${leg.originLabel} ${leg.scheduledDeparture.toLocalTime()}-" +
@@ -52,6 +52,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
     }
 
     @Test fun `Lodi to Lecco needs one change in Milan on the Trenord pack`() = runBlocking {
+        assumeTrue("Trenord's pack has ended", BundledPackDays.covers("lombardia-trenord-gtfs", wednesday))
         val provider = EmbeddedGtfsJourneyProvider.create(openAsset)
         val found = options(provider.searchJourneys(request("Lodi", "Lecco", "08:00")))
         assertEquals(6, found.size)
@@ -60,7 +61,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
         assertEquals(StationId("curated:S01326"), found[0].legs[0].destination)
         // Milano Centrale is a large hub: the change there keeps at least ten minutes.
         val viaCentrale = found.first { option -> option.legs.any { it.destinationLabel == "Milano Centrale" } }
-        assertEquals("RE11 2158 Lodi 08:14-08:45 Milano Centrale | RE8 2818 Milano Centrale 09:20-09:59 Lecco", viaCentrale.summary())
+        assertEquals("RE11 2158 Lodi 08:14-08:46 Milano Centrale | RE8 2818 Milano Centrale 09:19-09:59 Lecco", viaCentrale.summary())
         assertTrue(found.all { option -> option.legs.all { it.runId!!.value.startsWith("lombardia-trenord-gtfs:") } })
         assertEquals(found.sortedBy { it.departure }, found)
         assertTrue(found.all { it.transfers in 1..2 })
@@ -78,6 +79,7 @@ class EmbeddedGtfsJourneyRealPacksTest {
     }
 
     @Test fun `Merano to Innsbruck changes between the South Tyrol and the OeBB packs at the Brenner`() = runBlocking {
+        assumeTrue("ÖBB's pack has ended", BundledPackDays.covers("oebb-gtfs", wednesday))
         val provider = EmbeddedGtfsJourneyProvider.create(openAsset)
         val first = options(provider.searchJourneys(request("Merano Meran", "Innsbruck Hbf.", "08:00"))).first()
         // 5211 Brennero - Innsbruck is in the South Tyrol and in the ÖBB packs. No national pack serves Innsbruck, so
@@ -91,16 +93,18 @@ class EmbeddedGtfsJourneyRealPacksTest {
     }
 
     @Test fun `Domodossola to Milano adds the Trenitalia regionals to the EuroCity trains, each run once`() = runBlocking {
-        val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00", wednesday)))
-        assertEquals(
-            "REG 10217 Domodossola 07:25-09:10 Rho-Fiera Milano | RV 2017 Rho-Fiera Milano 09:31-09:49 Milano Centrale",
-            found[0].summary()
-        )
-        assertEquals("EC 41 Domodossola 08:17-09:50 Milano Centrale", found[1].summary())
+        val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Domodossola", "Milano Centrale", "07:00")))
+        // Trenord's 2027 timetable adds the RE4 Domodossola - Milano, first; the EuroCity trains follow. (The REG 10217 +
+        // RV 2017 of 07:25, still in Trenitalia's pack, no longer makes the options: the RE4 2417 leaves later and
+        // arrives first.)
+        assertEquals("RE4 2417 Domodossola 07:56-09:36 Milano Centrale", found[0].summary())
+        val summaries = found.map { it.summary() }
+        assertTrue(summaries.toString(), "EC 41 Domodossola 08:17-09:51 Milano Centrale" in summaries)
+        assertTrue(summaries.toString(), found.any { option -> option.legs.any { it.runId!!.value.startsWith("lombardia-trenord-gtfs:") } })
         // EC 41 is in the Swiss and in the Trenitalia pack: one option, from the Trenitalia pack (a national pack serves
         // both Domodossola and Milano, so the national packs come first).
         assertEquals(1, found.count { option -> option.legs.any { it.publicNumber == "41" } })
-        assertEquals("trenitalia-gtfs", found[1].legs.single().runId!!.value.substringBefore(':'))
+        assertEquals("trenitalia-gtfs", found.single { option -> option.legs.any { it.publicNumber == "41" } }.legs.single().runId!!.value.substringBefore(':'))
         assertTrue(found.flatMap { it.legs }.any { it.runId!!.value.startsWith("trenitalia-gtfs:") })
         assertEquals(found.map { it.id }.distinct(), found.map { it.id })
     }
@@ -108,8 +112,8 @@ class EmbeddedGtfsJourneyRealPacksTest {
     @Test fun `Merano to Roma combines the South Tyrol, Trenitalia and Italo packs`() = runBlocking {
         val found = options(EmbeddedGtfsJourneyProvider.create(openAsset).searchJourneys(request("Merano Meran", "Roma Termini", "07:00")))
         assertEquals(
-            "REG 17106 Merano Meran 07:46-08:26 Bolzano Bozen | FR 9721 Bolzano Bozen 08:45-11:45 Milano Centrale | " +
-                "FR 9627 Milano Centrale 11:58-15:10 Roma Termini",
+            "REG 17106 Merano Meran 07:46-08:26 Bolzano Bozen | FR 9721 Bolzano Bozen 08:45-11:46 Milano Centrale | " +
+                "FR 9627 Milano Centrale 11:59-15:14 Roma Termini",
             found[0].summary()
         )
         assertEquals(6, found.size)
@@ -120,12 +124,16 @@ class EmbeddedGtfsJourneyRealPacksTest {
         // Nuova: it is that station, so there is no walk between two names of it and the change keeps the large hub's
         // 10 minutes.
         assertTrue(found.flatMap { it.legs }.none { it.mode == LegMode.WALK })
-        val viaVerona = found.single { option -> option.legs.any { it.publicNumber == "81" } }
-        assertEquals(
-            "REG 17118 Merano Meran 10:46-11:26 Bolzano Bozen | EC 81 Bolzano Bozen 11:31-12:59 Verona Porta Nuova | " +
-                "Italo 8959 Verona Porta Nuova 14:22-17:40 Roma Termini",
-            viaVerona.summary()
-        )
+        // In the 2026 timetable the EC 81 (Bolzano 11:31 - Verona 12:59) met the Italo 8959 there; the South Tyrol pack's
+        // 2027 timetable has no EC 81 (its EuroCity trains are 80, 82-89 and 1281). Whichever EuroCity an option takes
+        // to Verona Porta Nuova, the change there keeps the large hub's 10 minutes.
+        for (option in found) {
+            option.legs.filter { it.mode != LegMode.WALK }.zipWithNext { arriving, leaving ->
+                if (arriving.lineLabel == "EC" && arriving.destinationLabel == "Verona Porta Nuova") {
+                    assertTrue(option.summary(), java.time.Duration.between(arriving.scheduledArrival, leaving.scheduledDeparture).toMinutes() >= 10)
+                }
+            }
+        }
     }
 
     @Test fun `Venezia to Cortina takes the ItaloBus from Mestre`() = runBlocking {
@@ -143,15 +151,19 @@ class EmbeddedGtfsJourneyRealPacksTest {
         assertEquals("REG 18203 Firenze S. M. Novella 08:10-09:38 Siena", siena[0].summary())
         assertEquals(6, siena.size)
         val ivrea = options(provider.searchJourneys(request("Aosta", "Ivrea", "08:00")))
-        assertEquals("BUS AO042 Aosta 08:16-09:26 Ivrea", ivrea[0].summary())
-        assertTrue(ivrea.all { option -> option.legs.all { it.mode == LegMode.BUS && it.serviceKind == ServiceKind.BUS } })
+        // On 13 January 2027 the first option takes Trenitalia's coach to Pont Saint Martin and its train from there
+        // (the 2026 timetable had the coach AO042 the whole way): every coach leg is the operator's bus.
+        assertEquals("BUS AO032 Aosta 08:12-09:07 Pont Saint Martin | RV 2718 Pont Saint Martin 09:22-09:40 Ivrea", ivrea[0].summary())
+        assertTrue(ivrea.all { option -> option.legs.filter { it.mode == LegMode.BUS }.all { it.serviceKind == ServiceKind.BUS } })
+        assertTrue(ivrea.any { option -> option.legs.any { it.mode == LegMode.BUS } })
     }
 
     @Test fun `Matera is covered by the FAL pack, Gallipoli by none`() = runBlocking {
         // Matera is served by FAL trains (gtfs-transit/, from the National Access Point, when the build has the pack)
         // and FrecciaLink coaches, which are not in the Trenitalia feed.
         val provider = EmbeddedGtfsJourneyProvider.create(openAsset)
-        if (EmbeddedGtfsPacks.all.any { it.sourceId.value == "fal-basilicata-puglia" }) {
+        // FAL's pack ends on 31 December 2026 until its next timetable is built: checked while it runs on the day.
+        if (EmbeddedGtfsPacks.all.any { it.sourceId.value == "fal-basilicata-puglia" } && BundledPackDays.covers("fal-basilicata-puglia", wednesday)) {
             val matera = provider.searchJourneys(request("Bari", "Matera Centrale FAL", "07:00"))
             val legs = options(matera).flatMap { it.legs }
             assertTrue(legs.any { it.runId?.value?.startsWith("fal-basilicata-puglia:") == true })

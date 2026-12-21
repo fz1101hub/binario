@@ -38,7 +38,9 @@ class EmbeddedGtfsRouteAdapterTest {
         val route = SavedRoute("cross-border", "Milano–Mendrisio",
             Station("curated:S01700", "Milano Centrale", "Milano", railwayCode = "S01700"),
             Station("curated:NC000977", "Mendrisio", "Mendrisio"))
-        val result = source.loadRoute(route, Direction.OUTBOUND, JourneyQuery(LocalDate.of(2026, 10, 18), LocalTime.of(8, 0)))
+        // A Sunday like the reported travel day (18 October 2026), inside the 2027 packs: the packs refreshed each week keep
+        // no trip before their build.
+        val result = source.loadRoute(route, Direction.OUTBOUND, JourneyQuery(LocalDate.of(2027, 1, 17), LocalTime.of(8, 0)))
         assertTrue("Cross-border route missing from shipped official schedules: $result", result is DataResult.Success)
         val services = (result as DataResult.Success).snapshot.services
         assertTrue(services.isNotEmpty())

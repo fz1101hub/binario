@@ -1,5 +1,6 @@
 package it.binario.app.data.journey
 
+import it.binario.app.BundledPackDays
 import it.binario.app.TestAssets
 import it.binario.app.data.Station
 import it.binario.app.data.StationAutocompleteEngine
@@ -12,7 +13,6 @@ import it.binario.app.data.gtfs.GtfsStopCodeScheme
 import it.binario.app.data.gtfs.GtfsStopDirectory
 import it.binario.app.data.provider.JourneyPreferences
 import it.binario.app.data.provider.JourneySearchRequest
-import it.binario.app.data.provider.ProviderResult
 import it.binario.app.data.provider.WalkingSpeed
 import java.time.LocalDate
 import java.time.LocalTime
@@ -35,8 +35,13 @@ class RegionalRailwayStationsTest {
     private val stations: List<Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load() }
     private val addedIds = (1820..1860).map { "curated:NC00$it" }.toSet()
     private val zone = ZoneId.of("Europe/Rome")
-    /** A weekday (Wednesday 9 December 2026, after the refresh of 7 December whose packs keep trips from 5 December) inside the validity of every pack involved, as in [RenonRailwayStationsTest]. */
-    private val wednesday = LocalDate.of(2026, 12, 9)
+    /** A weekday (Wednesday 13 January 2027, a winter weekday inside every refreshed pack, stable for several weekly refreshes) inside the validity of every pack involved, as in [RenonRailwayStationsTest]. */
+    private val wednesday = LocalDate.of(2027, 1, 13)
+    /**
+     * Ferrovie del Gargano's full timetable ended on 12 December 2026 (its pack keeps a thin calendar to the 31st, with
+     * no train on these lines) until it publishes the next one: its lines are searched on Friday 11 December.
+     */
+    private val garganoDay = LocalDate.of(2026, 12, 11)
 
     private fun station(name: String): Station = stations.single { it.name == name }
 
@@ -95,12 +100,12 @@ class RegionalRailwayStationsTest {
                 JourneySearchRequest(
                     origin = StationId(station(name).id),
                     destination = StationId(station(destination).id),
-                    departureAt = ZonedDateTime.of(wednesday, LocalTime.of(5, 0), zone),
+                    departureAt = ZonedDateTime.of(if (pack == "fdg-gargano") garganoDay else wednesday, LocalTime.of(5, 0), zone),
                     // Neighbouring stops of these lines are 200-400 m apart: no walk to the previous stop of the same train.
                     preferences = JourneyPreferences(walkingSpeed = WalkingSpeed.SLOW, maxWalkMinutes = 5)
                 )
             )
-            val options = (result as? ProviderResult.Success)?.value.orEmpty()
+            val options = BundledPackDays.completeOrStale(result).orEmpty()
             val direct = options.firstOrNull { option -> option.legs.size == 1 && option.legs.single().runId!!.value.startsWith("$pack:") }
             if (direct == null || direct.legs.single().origin != StationId(station(name).id) ||
                 direct.legs.single().destination != StationId(station(destination).id)
