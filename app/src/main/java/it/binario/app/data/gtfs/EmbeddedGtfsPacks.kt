@@ -139,7 +139,7 @@ object EmbeddedGtfsPacks {
             SourceId("italo-gtfs"), "gtfs/italo-gtfs.zip", LocalDate.of(2027, 6, 12),
             stopCodeScheme = GtfsStopCodeScheme.ITALO_STATION_CODE, itineraryCopies = true
         ),
-        EmbeddedGtfsPack(SourceId("lombardia-trenord-gtfs"), "gtfs/lombardia-trenord-gtfs.zip", LocalDate.of(2026, 12, 12)),
+        EmbeddedGtfsPack(SourceId("lombardia-trenord-gtfs"), "gtfs/lombardia-trenord-gtfs.zip", LocalDate.of(2027, 12, 11)),
         EmbeddedGtfsPack(SourceId("oebb-gtfs"), "gtfs/oebb-gtfs.zip", LocalDate.of(2026, 12, 12)),
         EmbeddedGtfsPack(SourceId("sncf-gtfs"), "gtfs/sncf-gtfs.zip", LocalDate.of(2027, 5, 31)),
         EmbeddedGtfsPack(SourceId("toscana-tft-gtfs"), "gtfs/toscana-tft-gtfs.zip", LocalDate.of(2026, 12, 12)),

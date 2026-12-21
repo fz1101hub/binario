@@ -654,9 +654,9 @@
       "attribution": "Regione Lombardia / Trenord",
       "licence": "CC BY 4.0",
       "licenceEvidence": "https://www.dati.lombardia.it/api/views/3z4k-mxz9.json: licenseId CC_40_BY, «Creative Commons Attribution 4.0 International», attribuzione Trenord (dichiarata dal portale, run CI 45103733355 del 2026-11-23)",
-      "sha256": "a4fd4f7c5a5825cb1d3467ed8aba9c570a0dfc0548be347de6dfc978688987c5",
-      "lastServiceDate": "2026-12-12",
-      "fullServiceUntil": "2026-12-12",
+      "sha256": "56d8e20ba556e30c16fd45aaf726e9ca5309cf4a1abfc08bf32727d5d6ecf451",
+      "lastServiceDate": "2027-12-11",
+      "fullServiceUntil": "2027-12-11",
       "notes": "Regional railway GTFS; 60 route_type=2 routes in the imported version.",
       "filter": {
         "kind": "gtfs-rail-route-types",
@@ -765,8 +765,8 @@
           "199"
         ]
       },
-      "sourceArchiveSha256": "b4296f145b42ccb35c26085470ff4b3fd5dffe533251c0aab312312a73820ad6",
-      "contentSha256": "3cc7ccdd25257d5b13137754cca10d57de04001ba46acf7724a3de3db42d1904"
+      "sourceArchiveSha256": "edd4be915a65fce6860d9e2b121923091f7c5d7e3abf5172d351ac8230ab9141",
+      "contentSha256": "b73d35082dbb36213e11dd560daeb1b0b821394c8e0905d4327b78549d76c752"
     },
     {
       "sourceId": "oebb-gtfs",
