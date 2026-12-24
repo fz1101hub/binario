@@ -4,6 +4,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Kotlin 2.5: the target goes in the compilerOptions DSL (kotlinOptions { jvmTarget } is an error)
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 val releaseSigningPropertyNames = listOf(
     "BINARIO_RELEASE_STORE_FILE",
     "BINARIO_RELEASE_STORE_PASSWORD",
@@ -42,7 +49,6 @@ android {
     }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = "17" }
     signingConfigs {
         if (releaseSigningConfigured) {
             create("release") {
