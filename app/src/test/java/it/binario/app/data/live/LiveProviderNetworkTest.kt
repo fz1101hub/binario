@@ -143,7 +143,7 @@ class LiveProviderNetworkTest {
             val body = downloadItaloPublic(url)
             val root = org.json.JSONObject(body)
             val run = root.optJSONObject("TrainSchedule")
-            println("LIVE_ACCEPTANCE Italo direct number schema: keys=${root.keySet()}, runKeys=${run?.keySet()}, date=${run?.opt("DepartureDate")}, origin=${run?.optJSONObject("StazionePartenza")}, firstReached=${run?.optJSONArray("StazioniFerme")?.optJSONObject(0)}, disruption=${run?.optJSONObject("Distruption")}")
+            println("LIVE_ACCEPTANCE Italo direct number schema: keys=${root.keys().asSequence().toSet()}, runKeys=${run?.keys()?.asSequence()?.toSet()}, date=${run?.opt("DepartureDate")}, origin=${run?.optJSONObject("StazionePartenza")}, firstReached=${run?.optJSONArray("StazioniFerme")?.optJSONObject(0)}, disruption=${run?.optJSONObject("Distruption")}")
             body
         }, clock = clock)
         val numbers = linkedSetOf<String>()
@@ -215,7 +215,7 @@ class LiveProviderNetworkTest {
                 throw AssertionError("Italo live request: ${error.message}", error)
             }
             val root = org.json.JSONObject(json)
-            shape = "keys=${root.keySet()}, LastUpdate=${root.optString("LastUpdate")}, rows=${root.optJSONArray("ListaTreniPartenza")?.length()}"
+            shape = "keys=${root.keys().asSequence().toSet()}, LastUpdate=${root.optString("LastUpdate")}, rows=${root.optJSONArray("ListaTreniPartenza")?.length()}"
             published += LiveAcceptanceEvidence.italoDepartureRows(json)
             json
         })

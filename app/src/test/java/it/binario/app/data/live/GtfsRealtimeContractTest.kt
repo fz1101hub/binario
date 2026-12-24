@@ -266,8 +266,8 @@ class GtfsRealtimeContractTest {
             if (trips == null) {
                 assertEquals(name, case.getJSONArray("tripIds").strings().toSet(), snapshot.trips.keys)
             } else {
-                assertEquals(name, trips.keySet(), snapshot.trips.keys)
-                for (trip in trips.keySet()) {
+                assertEquals(name, trips.keys().asSequence().toSet(), snapshot.trips.keys)
+                for (trip in trips.keys().asSequence().toSet()) {
                     val expected = trips.getJSONObject(trip)
                     val actual = snapshot.trips.getValue(trip).single()
                     assertEquals(name, expected.getInt("startDate"), yyyymmdd(actual.startDate))
