@@ -220,7 +220,7 @@ object RailSourceCatalog {
             countryCodes = setOf("IT"),
             coverage = "Treni Trenitalia nazionali, regionali e internazionali e bus di linea Trenitalia, orario programmato.",
             landingPage = uri("https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621"),
-            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/8987eb857ef038f020666640dd040a763b13de7c/gtfs-trenitalia.zip"),
+            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/04ea7590aea2acc130542addb26d7e38c85f1f47/gtfs-trenitalia.zip"),
             attribution = "Trenitalia S.p.A. via NAP CCISS (CAD art. 52, Reg. UE 2017/1926); GTFS © Clément Desouche, CC BY 4.0",
             notes = "Dati MMTIS ufficiali pubblicati in NeTEx sul National Access Point (dataset 1077621), convertiti in GTFS " +
                 "dalla comunità (deryclem/trenitalia-gtfs, CC BY 4.0). Data pack offline fissato a un commit e allo SHA-256 " +
@@ -237,7 +237,7 @@ object RailSourceCatalog {
             countryCodes = setOf("IT"),
             coverage = "Treni Italo AV e ItaloBus, orario programmato.",
             landingPage = uri("https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124"),
-            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/italo-gtfs/f40a09e107f9a6f143a077ad3d8447f028da1704/gtfs-italo.zip"),
+            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/italo-gtfs/b0af725b2f1142eb604a4c9bebab43d95461dcc6/gtfs-italo.zip"),
             attribution = "Italo S.p.A. via NAP CCISS (CAD art. 52, Reg. UE 2017/1926); GTFS © Clément Desouche, CC BY 4.0",
             notes = "Dati MMTIS ufficiali pubblicati in NeTEx sul National Access Point (dataset 1814124), convertiti in GTFS " +
                 "dalla comunità (deryclem/italo-gtfs, CC BY 4.0). Data pack offline fissato a un commit e allo SHA-256 " +
@@ -332,8 +332,8 @@ object RailSourceCatalog {
             readiness = SourceReadiness.READY_FOR_GTFS_PACK,
             countryCodes = setOf("CH", "IT"),
             coverage = "SBB, TILO, BLS, RhB e servizi transfrontalieri inclusi nella distribuzione nazionale.",
-            landingPage = uri("https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020"),
-            downloadOrProbeUri = uri("https://data.opentransportdata.swiss/de/dataset/timetable-2026-gtfs2020/permalink"),
+            landingPage = uri("https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020"),
+            downloadOrProbeUri = uri("https://data.opentransportdata.swiss/de/dataset/timetable-2027-gtfs2020/permalink"),
             attribution = "Open Data Platform Mobility Switzerland / SBB Infrastructure — opendata.swiss terms_by",
             notes = "Data pack ferroviario filtrato e verificato; aggiornare con manifest e attribuzione a ogni release." + FOREIGN_PACK_DELIVERY
         ),

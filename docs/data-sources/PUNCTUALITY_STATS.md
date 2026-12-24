@@ -101,16 +101,16 @@ Le osservazioni grezze (una riga JSON compatta per treno e giorno, per fermata `
 
 ## Applicazione con l'aggiornamento settimanale
 
-Il lunedì, sullo stesso ramo del refresh degli orari ([GTFS_PACK_REFRESH.md](GTFS_PACK_REFRESH.md#aggiornamento-settimanale)):
+Il lunedì il dispatch parte da `main`, e il file si applica sul ramo del refresh degli orari, riallineato a `main` ([GTFS_PACK_REFRESH.md](GTFS_PACK_REFRESH.md#aggiornamento-settimanale)). Un dispatch ripristina la cache più recente del proprio ramo prima di quella del ramo predefinito. Su `main` legge quindi le osservazioni di tutte le raccolte pianificate. Su un ramo di lavoro leggerebbe invece la cache salvata dal suo dispatch precedente, indietro di una settimana di raccolte: il 14 dicembre 2026 i campioni sono scesi così da 920.876 a 532.035.
 
 ```sh
 gh api -X POST repos/fz1101hub/binario/actions/workflows/punctuality.yml/dispatches \
-  -f ref=<ramo> -f 'inputs[print_stats]=true'
-gh run list --workflow punctuality.yml --branch <ramo> --event workflow_dispatch --limit 1   # id della run
+  -f ref=main -f 'inputs[print_stats]=true'
+gh run list --workflow punctuality.yml --branch main --event workflow_dispatch --limit 1   # id della run
 python3 tools/apply_ci_punctuality.py --run <run_id>     # --dry-run per il solo confronto
 ```
 
-Il dispatch esegue anche una normale raccolta (in coda dietro a quella pianificata) e stampa il file in un unico blocco `BINARIO_BEGIN <nonce>` … `BINARIO_DONE <nonce> 1`. L'helper usa gli stessi controlli di `apply_ci_gtfs_refresh.py` (`tools/ci_log_frames.py`): `workflow_dispatch` di `punctuality.yml` sul ramo locale, `head_sha` uguale a `HEAD` o a un suo antenato, step riusciti fino a quello di stampa, blocco dentro la sua finestra oraria; poi accetta solo `punctuality/stats_v1.json.gz`, lo verifica con `--check`, rifiuta un file senza treni, con una finestra che termina prima di quella già inclusa (`--allow-older` dopo una verifica) o con oltre il 30 % di treni o di campioni in meno di quello incluso, come dopo una raccolta ripartita con `bootstrap=true` o una cache persa (`--allow-shrink` dopo una verifica), e scrive l'asset. Non esegue commit: il file entra nel commit degli orari, o in `data(punctuality): statistics AAAA-MM-GG`.
+Il dispatch esegue anche una normale raccolta (in coda dietro a quella pianificata) e stampa il file in un unico blocco `BINARIO_BEGIN <nonce>` … `BINARIO_DONE <nonce> 1`. L'helper usa gli stessi controlli di `apply_ci_gtfs_refresh.py` (`tools/ci_log_frames.py`): `workflow_dispatch` di `punctuality.yml` sul ramo locale o su `main`, `head_sha` uguale a `HEAD` o a un suo antenato, step riusciti fino a quello di stampa, blocco dentro la sua finestra oraria; poi accetta solo `punctuality/stats_v1.json.gz`, lo verifica con `--check`, rifiuta un file senza treni, con una finestra che termina prima di quella già inclusa (`--allow-older` dopo una verifica) o con oltre il 30 % di treni o di campioni in meno di quello incluso, come dopo una raccolta ripartita con `bootstrap=true` o una cache persa (`--allow-shrink` dopo una verifica), e scrive l'asset. Non esegue commit: il file entra nel commit degli orari, o in `data(punctuality): statistics AAAA-MM-GG`.
 
 Nelle prime settimane la finestra di 30 giorni è solo in parte coperta: `d` dice quanti giorni sono davvero osservati e la soglia dei 5 campioni tiene nascosti i treni con pochi dati. Il riepilogo del job mostra a ogni run quanti giorni della finestra hanno treni noti, quanti treni noti ha ciascun giorno (dal minimo al massimo, e l'ultimo) e se il file passerebbe il gate di rilascio. Quel gate (`--release-check`, solo sui percorsi di release: PR verso `stabilization/**`, `release-sign`, archivio Release iOS; [BRANCH_AND_RELEASE_POLICY.md](../governance/BRANCH_AND_RELEASE_POLICY.md)) rifiuta un file che copre meno di 14 giorni o con `windowEnd` di oltre 14 giorni prima: il file del 9 novembre 2026 dichiarava 30 giorni e ne copriva 6. Senza statistiche aggiornate la release si costruisce con `-Pbinario.punctualityStats=false`.
 

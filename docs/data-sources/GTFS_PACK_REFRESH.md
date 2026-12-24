@@ -29,12 +29,12 @@ Cosa controllare prima del commit:
 3. **Test Android**: `EmbeddedGtfsAssetIntegrityTest` (date Kotlin), `EmbeddedGtfsJourneyRealPacksTest` ed `EmbeddedGtfsTransitPacksTest` (corse attese): aggiornare le attese solo se l'orario è davvero cambiato, mai per far passare un pack sospetto.
 4. **Commit** `data(gtfs): refresh timetables AAAA-MM-GG`, poi Android CI con le schermate di design (`-f 'inputs[capture_design_screens]=true'`) e Apple Watch CI se l'indice iOS è cambiato.
 
-**Statistiche di puntualità.** Sullo stesso ramo, un secondo dispatch stampa le statistiche aggregate degli ultimi 30 giorni e l'helper le applica con gli stessi controlli su run, step e blocco ([PUNCTUALITY_STATS.md](PUNCTUALITY_STATS.md#applicazione-con-laggiornamento-settimanale)):
+**Statistiche di puntualità.** Un secondo dispatch, da `main` e non dal ramo (perché lì la cache delle osservazioni è completa), stampa le statistiche aggregate degli ultimi 30 giorni. L'helper le applica sul ramo con gli stessi controlli su run, step e blocco ([PUNCTUALITY_STATS.md](PUNCTUALITY_STATS.md#applicazione-con-laggiornamento-settimanale)):
 
 ```sh
 gh api -X POST repos/fz1101hub/binario/actions/workflows/punctuality.yml/dispatches \
-  -f ref=<ramo> -f 'inputs[print_stats]=true'
-python3 tools/apply_ci_punctuality.py --run <run_id>     # id da: gh run list --workflow punctuality.yml --branch <ramo>
+  -f ref=main -f 'inputs[print_stats]=true'
+python3 tools/apply_ci_punctuality.py --run <run_id>     # id da: gh run list --workflow punctuality.yml --branch main
 ```
 
 `app/src/main/assets/punctuality/stats_v1.json.gz` entra nello stesso commit degli orari; un file senza treni o con una finestra più vecchia di quella inclusa è rifiutato.
@@ -113,7 +113,7 @@ Un archivio identico a quello registrato (`sourceArchiveSha256`) non è ricostru
 | Download | 200 MiB (`--refresh`), 400 MiB (job `core-packs`) | 768 MiB |
 | Archivio decompresso | 1 GiB | 8 GiB |
 | Ogni tabella letta in streaming (`trips.txt`, `stop_times.txt`, `calendar.txt`, `calendar_dates.txt`, `frequencies.txt`, `transfers.txt`, `pathways.txt`) | 512 MiB, 8 milioni di righe lette | 6 GiB, 120 milioni di righe lette |
-| Trattenuto dalla build in tutto | 1 milione di righe, 6 milioni di celle, 128 MiB | 1,5 milioni di righe, 9 milioni di celle, 128 MiB |
+| Trattenuto dalla build in tutto | 1 milione di righe, 8 milioni di celle (6 fino al 7 dicembre 2026, quando SNCF e ATM Milano li superavano di poche celle), 128 MiB | 1,5 milioni di righe, 9 milioni di celle, 128 MiB |
 
 Gli 8 GiB sono circa il doppio dell'archivio osservato; i 768 MiB quasi il doppio dei 400 MiB entro cui l'archivio del 21 novembre è stato scaricato (un download che si decomprime oltre gli 8 GiB è comunque rifiutato dal limite complessivo). Restano invariati il numero di entry (128) e il rapporto di compressione (200) di ogni membro, i 512 MiB degli altri membri (`routes.txt`, `stops.txt`, `agency.txt`) e le 750.000 righe trattenute per tabella, il limite che applica anche ogni lettore del pack pubblicato.
 
@@ -128,6 +128,8 @@ ch-otd-gtfs: stop_times.txt <lette> righe lette, <tenute> tenute
 ch-otd-gtfs: calendar_dates.txt <lette> righe lette; <servizi> servizi tenuti dal <tripsRunFrom>, <n> ricodificati: <righe> righe di calendar.txt e <righe> di calendar_dates.txt
 ch-otd-gtfs: trattenute <righe> righe (limite 1500000), <celle> celle (limite 9000000), <byte> byte (limite 134217728); righe trattenute per tabella: …
 ```
+
+**Trenord: calendario rivisto.** Dal 21 dicembre 2026 anche `lombardia-trenord-gtfs` è in `REVIEWED_LARGE_ARCHIVES`. Il suo archivio resta nei limiti predefiniti, che valgono anche qui, ma l'orario 2027 elenca in `calendar_dates.txt` ogni giorno di ogni servizio per l'anno intero, oltre le 750.000 righe che la build normale terrebbe una per una. La build rivista legge il calendario in bitmap e lo scrive nella forma esatta più corta, senza orizzonte: le corse e i giorni restano quelli del percorso normale (`test_the_published_trenord_pack_keeps_the_same_trips_and_days_on_both_paths`).
 
 **Orizzonte rivisto (42 giorni).** Un archivio di un anno orario intero non entra nel pack: quello del 21 novembre 2026 ha circa 265.000 corse ferroviarie l'anno, e ci entra solo perché 217.000 erano già scadute al 23 novembre; un archivio 2027 appena pubblicato le avrebbe tutte, oltre le 750.000 fermate di corsa di una tabella e le 16.384 righe di una stazione che il lettore dell'iPhone legge (`SQLiteGTFSJourneyRepository.maximumCandidateRows`). Per `ch-otd-gtfs` (`horizon_days` in `REVIEWED_LARGE_ARCHIVES`) la build tiene quindi solo le corse che circolano da `tripsRunFrom` al giorno di costruzione più 42 giorni, con i giorni dell'archivio in quella finestra, e il calendario finisce lì: il manifest del filtro registra la finestra (`calendarsFrom`, `calendarsUntil`), e `lastServiceDate` e `fullServiceUntil` del manifest, che il controllo dei 30 giorni e le app leggono, sono la fine dell'orizzonte. Ogni aggiornamento settimanale la sposta in avanti, anche da un archivio identico (`refresh_core_gtfs.py` lo ricostruisce invece di lasciarlo «invariato»): 42 giorni sono i 30 del controllo più la settimana fra due aggiornamenti e cinque giorni di margine, e un'app installata ha l'orario svizzero fino a 42 giorni dopo l'ultima costruzione inclusa. Stima dal pack applicato dalla run 45524521259 (corse che circolano nei primi d giorni dal 23 novembre: 19.536 per d = 1, 38.207 per 7, 47.878 per 20; poi circa 744 corse e 155 righe di Zürich HB in più al giorno): a 42 giorni circa 64.000 corse, 729.000 fermate di corsa e 10.400 righe di Zürich HB in un fuso; a 120 giorni sarebbero 122.000 corse, 1.380.000 fermate e 22.400 righe, oltre tutti e tre i limiti. Per la stessa fonte la build lascia fuori anche i trasferimenti che nominano una corsa o una linea non tenuta (nel pack del 23 novembre 156.297 dei 176.111), come già il sottoinsieme di confine: nessun lettore dei pack li segue. Nel log, prima delle altre righe della fonte: `ch-otd-gtfs: orizzonte rivisto dal <tripsRunFrom> al <fine> (42 giorni dalla costruzione)`, poi `… trip che non circolano fra il … e il … rimossi` e `transfers.txt … righe tenute, … di corse o linee non tenute lasciate fuori`.
 

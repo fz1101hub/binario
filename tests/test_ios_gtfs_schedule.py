@@ -974,8 +974,8 @@ class RenonRailwayTest(unittest.TestCase):
 class TrenitaliaFranceIndexTest(unittest.TestCase):
     """Trenitalia France's pack, bundled whole on the iPhone as a foreign operator's pack (coded stations only): the
     shipped index keeps every trip of the pack that calls at a coded station (the Paris – Milano trips on their Italian
-    stations, and since the timetable of 30 November 2026 the Paris – Modane ones on Modane, a station of the Italian
-    catalogue), and names no uncoded French one."""
+    stations while the feed has them, and the Paris – Modane ones on Modane, a station of the Italian catalogue), and
+    names no uncoded French one."""
 
     PACK = ROOT / "app/src/main/assets/gtfs/trenitalia-france-gtfs.zip"
     INDEX = ROOT / "ios/Resources/binario_gtfs_schedule_v1.sqlite.zlib"
@@ -1010,8 +1010,12 @@ class TrenitaliaFranceIndexTest(unittest.TestCase):
                 )}
             finally:
                 connection.close()
+        # Since 14 December 2026 the feed's trips from France end at Modane (no Paris – Milano trip calls at Oulx, Torino
+        # or Milano): every coded station the pack names is bound, Modane always.
+        self.assertIn("Modane", bound)
         for name, station_id in self.ITALIAN.items():
-            self.assertEqual(station_id, bound[name], name)
+            if name in bound:
+                self.assertEqual(station_id, bound[name], name)
         # Uncoded catalogue stations stay unnamed; Lyon Part-Dieu has a Trenitalia location id.
         self.assertIsNone(bound["Paris-Gare-de-Lyon"])
         self.assertIsNone(bound["Chambéry-Challes-les-Eaux"])
@@ -1712,9 +1716,12 @@ class NationalPacksIndexTest(unittest.TestCase):
             "WHERE r.route_type = 3 GROUP BY p.source_id").fetchall())
         self.assertEqual({"trenitalia-gtfs", "italo-gtfs"}, set(buses))
         self.assertEqual(set(builder.SCHEDULED_COACH_PACKS), set(buses))
-        self.assertEqual({("0083_BUS", 3)}, set(self.connection.execute(
+        # One coach route (route_short_name "0083_BUS" to the pin of 7 December 2026, "BUS" from the pin of 14 December).
+        coaches = set(self.connection.execute(
             "SELECT r.short_name, r.route_type FROM route r JOIN pack p ON p.id = r.pack_id "
-            "WHERE p.source_id = 'trenitalia-gtfs' AND r.route_type = 3").fetchall()))
+            "WHERE p.source_id = 'trenitalia-gtfs' AND r.route_type = 3").fetchall())
+        self.assertEqual(1, len(coaches))
+        self.assertTrue(next(iter(coaches))[0].endswith("BUS"), coaches)
         # Italo's bikes stay unknown (BIKES_VALUE_NOT_SHOWN).
         self.assertEqual([(None,)], self.connection.execute(
             "SELECT DISTINCT t.bikes_allowed FROM trip t JOIN pack p ON p.id = t.pack_id WHERE p.source_id = 'italo-gtfs'").fetchall())

@@ -131,21 +131,21 @@ object EmbeddedGtfsPacks {
 
     /** The railway packs of the first release, in their reviewed order (the route search, boards and journeys). */
     private val corePacks = listOf(
-        EmbeddedGtfsPack(SourceId("alto-adige-sta-gtfs"), "gtfs/alto-adige-sta-gtfs.zip", LocalDate.of(2026, 12, 12)),
-        EmbeddedGtfsPack(SourceId("arst-gtfs"), "gtfs/arst-gtfs.zip", LocalDate.of(2026, 12, 31)),
-        EmbeddedGtfsPack(SourceId("ch-otd-gtfs"), "gtfs/ch-otd-gtfs.zip", LocalDate.of(2026, 12, 12)),
+        EmbeddedGtfsPack(SourceId("alto-adige-sta-gtfs"), "gtfs/alto-adige-sta-gtfs.zip", LocalDate.of(2027, 12, 11)),
+        EmbeddedGtfsPack(SourceId("arst-gtfs"), "gtfs/arst-gtfs.zip", LocalDate.of(2027, 12, 31)),
+        EmbeddedGtfsPack(SourceId("ch-otd-gtfs"), "gtfs/ch-otd-gtfs.zip", LocalDate.of(2027, 2, 1)),
         EmbeddedGtfsPack(SourceId("eav-gtfs"), "gtfs/eav-gtfs.zip", LocalDate.of(2027, 12, 31)),
         EmbeddedGtfsPack(
-            SourceId("italo-gtfs"), "gtfs/italo-gtfs.zip", LocalDate.of(2026, 12, 12),
+            SourceId("italo-gtfs"), "gtfs/italo-gtfs.zip", LocalDate.of(2027, 6, 12),
             stopCodeScheme = GtfsStopCodeScheme.ITALO_STATION_CODE, itineraryCopies = true
         ),
-        EmbeddedGtfsPack(SourceId("lombardia-trenord-gtfs"), "gtfs/lombardia-trenord-gtfs.zip", LocalDate.of(2026, 12, 12)),
+        EmbeddedGtfsPack(SourceId("lombardia-trenord-gtfs"), "gtfs/lombardia-trenord-gtfs.zip", LocalDate.of(2027, 12, 11)),
         EmbeddedGtfsPack(SourceId("oebb-gtfs"), "gtfs/oebb-gtfs.zip", LocalDate.of(2026, 12, 12)),
-        EmbeddedGtfsPack(SourceId("sncf-gtfs"), "gtfs/sncf-gtfs.zip", LocalDate.of(2027, 4, 30)),
+        EmbeddedGtfsPack(SourceId("sncf-gtfs"), "gtfs/sncf-gtfs.zip", LocalDate.of(2027, 5, 31)),
         EmbeddedGtfsPack(SourceId("toscana-tft-gtfs"), "gtfs/toscana-tft-gtfs.zip", LocalDate.of(2026, 12, 12)),
-        EmbeddedGtfsPack(SourceId("trenitalia-france-gtfs"), "gtfs/trenitalia-france-gtfs.zip", LocalDate.of(2027, 5, 30)),
+        EmbeddedGtfsPack(SourceId("trenitalia-france-gtfs"), "gtfs/trenitalia-france-gtfs.zip", LocalDate.of(2027, 6, 20)),
         EmbeddedGtfsPack(
-            SourceId("trenitalia-gtfs"), "gtfs/trenitalia-gtfs.zip", LocalDate.of(2027, 12, 11),
+            SourceId("trenitalia-gtfs"), "gtfs/trenitalia-gtfs.zip", LocalDate.of(2027, 6, 12),
             stopCodeScheme = GtfsStopCodeScheme.TRENITALIA_LOCATION_ID
         ),
         EmbeddedGtfsPack(SourceId("trentino-gtfs"), "gtfs/trentino-extraurban-gtfs.zip", LocalDate.of(2027, 6, 25))

@@ -1,5 +1,6 @@
 package it.binario.app.data.journey
 
+import it.binario.app.BundledPackDays
 import it.binario.app.TestAssets
 import it.binario.app.data.AirportRoute
 import it.binario.app.data.AirportRoutes
@@ -12,7 +13,6 @@ import it.binario.app.data.gtfs.EmbeddedGtfsPack
 import it.binario.app.data.gtfs.EmbeddedGtfsPacks
 import it.binario.app.data.provider.JourneyEndpoint
 import it.binario.app.data.provider.JourneySearchRequest
-import it.binario.app.data.provider.ProviderResult
 import java.io.InputStream
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -35,10 +35,11 @@ class AirportRoutesTest {
     private val stations: Map<String, Station> by lazy { EmbeddedCuratedRailStationCatalog(openAsset).load().associateBy(Station::id) }
     private val zone = ZoneId.of("Europe/Rome")
     /**
-     * A Tuesday inside the validity of every bundled pack. Not 10 November any more: the Marconi Express pack, built on
-     * 23 November, keeps no weekday service before that day.
+     * A winter weekday of the 2027 timetable (Wednesday 13 January 2027): the packs refreshed each week keep no
+     * trip before their build. A route whose packs have all ended (Trenord's Malpensa Express, until Trenord publishes its 2027
+     * timetable) waits for the refresh that brings them.
      */
-    private val weekday = LocalDate.of(2026, 11, 24)
+    private val weekday = LocalDate.of(2027, 1, 13)
     private val storePacks: List<EmbeddedGtfsPack> = EmbeddedGtfsPacks.forBuild(personalSources = false)
     private val provider by lazy {
         EmbeddedGtfsJourneyProvider.create(openAsset, storePacks.filterNot(EmbeddedGtfsPack::isUrban) + storePacks.filter(EmbeddedGtfsPack::isUrban))
@@ -59,7 +60,7 @@ class AirportRoutesTest {
 
     private fun directRuns(route: AirportRoute, from: Station, to: Station): List<JourneyOption> = runBlocking {
         val result = provider.searchJourneys(request(from, to, "08:00"))
-        val options = (result as? ProviderResult.Success)?.value ?: throw AssertionError("${from.name} -> ${to.name}: $result")
+        val options = BundledPackDays.completeOrStale(result) ?: throw AssertionError("${from.name} -> ${to.name}: $result")
         val modes = modesOf(route)
         options.filter { option ->
             val vehicles = option.legs.filter { it.mode != LegMode.WALK }
@@ -104,6 +105,7 @@ class AirportRoutesTest {
 
     @Test fun `the offline planner finds a direct run each way on a weekday with the packs of a store build`() {
         AirportRoutes.forBuild(storePacks).forEach { route ->
+            if (route.packs.none { BundledPackDays.covers(it, weekday) }) return@forEach
             val city = stations.getValue(route.cityStationId)
             val airport = stations.getValue(route.airportStationId)
             assertTrue("${city.name} -> ${airport.name}", directRuns(route, city, airport).isNotEmpty())
