@@ -151,11 +151,15 @@ class EmbeddedGtfsJourneyRealPacksTest {
         assertEquals("REG 18203 Firenze S. M. Novella 08:10-09:38 Siena", siena[0].summary())
         assertEquals(6, siena.size)
         val ivrea = options(provider.searchJourneys(request("Aosta", "Ivrea", "08:00")))
-        // On 13 January 2027 the first option takes Trenitalia's coach to Pont Saint Martin and its train from there
-        // (the 2026 timetable had the coach AO042 the whole way): every coach leg is the operator's bus.
-        assertEquals("BUS AO032 Aosta 08:12-09:07 Pont Saint Martin | RV 2718 Pont Saint Martin 09:22-09:40 Ivrea", ivrea[0].summary())
+        // The first option leaves Aosta on Trenitalia's coach: the whole way (AO042 08:16 - 09:26 in the pins of 30
+        // November and 21 December) or to Pont Saint Martin and its train from there (the pin of 14 December), as the
+        // weekly refresh brings them. Every coach leg is the operator's bus.
+        val first = ivrea[0]
+        assertEquals(ivrea.joinToString("\n") { it.summary() }, LegMode.BUS, first.legs.first().mode)
+        assertEquals("Aosta", first.legs.first().originLabel)
+        assertEquals("Ivrea", first.legs.last().destinationLabel)
+        assertTrue(first.legs.all { it.runId!!.value.startsWith("trenitalia-gtfs:") })
         assertTrue(ivrea.all { option -> option.legs.filter { it.mode == LegMode.BUS }.all { it.serviceKind == ServiceKind.BUS } })
-        assertTrue(ivrea.any { option -> option.legs.any { it.mode == LegMode.BUS } })
     }
 
     @Test fun `Matera is covered by the FAL pack, Gallipoli by none`() = runBlocking {
