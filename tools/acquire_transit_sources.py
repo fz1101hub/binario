@@ -263,55 +263,64 @@ def download(
     return {"url": url, "finalUrl": final_url, "bytes": written, "sha256": digest.hexdigest()}
 
 
-def acquire(packs: list[dict[str, Any]], out: Path) -> dict[str, Any]:
+def acquire(packs: list[dict[str, Any]], out: Path, *, keep_going: bool = False) -> dict[str, Any]:
+    """Download (and convert) every pack into ``out/input``.  With ``keep_going`` a source that cannot be downloaded,
+    corroborated or converted is recorded under ``failed`` (source -> reason) and left out, and the others go on
+    (``tools/build_transit_packs.py`` keeps its previous pack); without it the first failure stops the acquisition."""
     downloads = out / "downloads"
     inputs = out / "input"
     inputs.mkdir(parents=True, exist_ok=True)
-    report: dict[str, Any] = {"packs": {}}
+    report: dict[str, Any] = {"packs": {}, "failed": {}}
     by_url: dict[str, tuple[Path, dict[str, Any]]] = {}
     converted: dict[str, tuple[Path, dict[str, Any]]] = {}
     for pack in packs:
         source_id = pack["sourceId"]
-        url = pack["sourceUrl"]
-        version: dict[str, Any] | None = None
-        if "latestVersion" in pack:
-            url, version = latest_source_url(pack)
-            print(f"VERSION {source_id} {log_safe(json.dumps(version, ensure_ascii=False, sort_keys=True))}", flush=True)
-        print(f"ACQUIRE {source_id} {url}", flush=True)
-        if url not in by_url:
-            target = downloads / hashlib.sha256(url.encode()).hexdigest()[:16]
-            record = download(url, target, allow_http=pack.get("transport") == "http")
-            mirror = pack.get("corroborateWith")
-            if mirror:
-                copy = downloads / (target.name + ".mirror")
-                mirrored = download(mirror, copy)
-                if mirrored["sha256"] != record["sha256"]:
-                    raise AcquisitionError(
-                        f"{source_id}: la copia HTTP ({record['sha256']}) differisce dal mirror HTTPS {mirror} ({mirrored['sha256']})"
-                    )
-                record["corroboratedBy"] = {"url": mirror, "sha256": mirrored["sha256"]}
-                copy.unlink()
-            by_url[url] = (target, record)
-        target, record = by_url[url]
-        asset_name = f"{source_id}.zip"
-        entry: dict[str, Any] = {"download": record}
-        if version is not None:
-            entry["sourceUrl"] = url
-            entry["version"] = version
-        if pack["format"] == "netex":
-            if url not in converted:
-                gtfs = downloads / (target.name + ".gtfs.zip")
-                conversion = netex_to_gtfs.convert(target, gtfs, source_label=pack.get("operator", source_id))
-                converted[url] = (gtfs, conversion)
-            gtfs, conversion = converted[url]
-            entry["conversion"] = conversion
-            shutil.copyfile(gtfs, inputs / asset_name)
-        else:
-            if not zipfile.is_zipfile(target):
-                raise AcquisitionError(f"{source_id}: il download non è un archivio ZIP")
-            shutil.copyfile(target, inputs / asset_name)
-        report["packs"][source_id] = entry
-        print(f"  {json.dumps(entry, ensure_ascii=False, sort_keys=True)}", flush=True)
+        try:
+            url = pack["sourceUrl"]
+            version: dict[str, Any] | None = None
+            if "latestVersion" in pack:
+                url, version = latest_source_url(pack)
+                print(f"VERSION {source_id} {log_safe(json.dumps(version, ensure_ascii=False, sort_keys=True))}", flush=True)
+            print(f"ACQUIRE {source_id} {url}", flush=True)
+            if url not in by_url:
+                target = downloads / hashlib.sha256(url.encode()).hexdigest()[:16]
+                record = download(url, target, allow_http=pack.get("transport") == "http")
+                mirror = pack.get("corroborateWith")
+                if mirror:
+                    copy = downloads / (target.name + ".mirror")
+                    mirrored = download(mirror, copy)
+                    if mirrored["sha256"] != record["sha256"]:
+                        raise AcquisitionError(
+                            f"{source_id}: la copia HTTP ({record['sha256']}) differisce dal mirror HTTPS {mirror} ({mirrored['sha256']})"
+                        )
+                    record["corroboratedBy"] = {"url": mirror, "sha256": mirrored["sha256"]}
+                    copy.unlink()
+                by_url[url] = (target, record)
+            target, record = by_url[url]
+            asset_name = f"{source_id}.zip"
+            entry: dict[str, Any] = {"download": record}
+            if version is not None:
+                entry["sourceUrl"] = url
+                entry["version"] = version
+            if pack["format"] == "netex":
+                if url not in converted:
+                    gtfs = downloads / (target.name + ".gtfs.zip")
+                    conversion = netex_to_gtfs.convert(target, gtfs, source_label=pack.get("operator", source_id))
+                    converted[url] = (gtfs, conversion)
+                gtfs, conversion = converted[url]
+                entry["conversion"] = conversion
+                shutil.copyfile(gtfs, inputs / asset_name)
+            else:
+                if not zipfile.is_zipfile(target):
+                    raise AcquisitionError(f"{source_id}: il download non è un archivio ZIP")
+                shutil.copyfile(target, inputs / asset_name)
+            report["packs"][source_id] = entry
+            print(f"  {json.dumps(entry, ensure_ascii=False, sort_keys=True)}", flush=True)
+        except (AcquisitionError, netex_to_gtfs.ConversionError, OSError, zipfile.BadZipFile) as error:
+            if not keep_going:
+                raise
+            report["failed"][source_id] = f"{type(error).__name__}: {error}"
+            print(f"  {source_id}: NON acquisito ({log_safe(error)}); resta il pack precedente", flush=True)
     return report
 
 
@@ -425,6 +434,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--registry", type=Path, default=REGISTRY)
     parser.add_argument("--only", action="append", default=[], help="sourceId da acquisire (ripetibile); default: tutti i pack non candidati")
+    parser.add_argument("--keep-going", action="store_true",
+                        help="una fonte non scaricabile o non convertibile è registrata in acquisition.json e saltata")
     parser.add_argument("--generated-at")
     parser.add_argument("--validate-netex", metavar="ASSET", help="converte un asset NAP e lo confronta con --reference")
     parser.add_argument("--reference", type=Path)
@@ -465,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
         if unknown:
             raise AcquisitionError(f"sourceId non registrati: {', '.join(sorted(unknown))}")
         args.out.mkdir(parents=True, exist_ok=True)
-        report = acquire(selected, args.out)
+        report = acquire(selected, args.out, keep_going=args.keep_going)
         (args.out / "acquisition.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         manifests = source_manifests(selected, report, args.generated_at)
         (args.out / "manifests").mkdir(exist_ok=True)

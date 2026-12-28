@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-28",
   "purpose": "Offline timetable packs of regional railways and city networks",
   "refreshCadence": "every-timetable-change",
   "filteringVersion": 2,
@@ -1943,13 +1943,13 @@
       "acquisition": {
         "format": "gtfs",
         "transport": "https",
-        "downloadSha256": "e1bc6af9ebdc8a442d952e33d44d6eaad228f718067b0331054e6fb0f7e4b4a4",
-        "downloadBytes": 15286022,
+        "downloadSha256": "9ea622d39cc76496ea27db3fb40e6aeb660dccfe8a1b692f0a1a36fbdea04eaf",
+        "downloadBytes": 20659423,
         "finalUrl": "https://www.arstspa.info/arst-cagliari-it.zip"
       },
-      "sha256": "a85c180146fa32cda028a6a328895818ee4c1f9f55f8e0ddabf91c03164340de",
-      "lastServiceDate": "2026-12-31",
-      "fullServiceUntil": "2026-12-31",
+      "sha256": "46b401afeadb2d7e461b737b6b1de5888710ac09018a061d337cccbe506d80d4",
+      "lastServiceDate": "2027-12-31",
+      "fullServiceUntil": "2027-12-31",
       "filter": {
         "kind": "gtfs-urban-route-types",
         "description": "Rete urbana: metropolitana (1, 400-499), tram (0, 900-999), funicolari, cremagliere e ascensori (5, 6, 7, 1300-1499) e monorotaia (12); mai autobus.",
@@ -2362,8 +2362,8 @@
           "1499"
         ]
       },
-      "sourceArchiveSha256": "e1bc6af9ebdc8a442d952e33d44d6eaad228f718067b0331054e6fb0f7e4b4a4",
-      "contentSha256": "ea81074dcf80d198a417487f9315785d4275a50d0ad23e225259c0685564ad05"
+      "sourceArchiveSha256": "9ea622d39cc76496ea27db3fb40e6aeb660dccfe8a1b692f0a1a36fbdea04eaf",
+      "contentSha256": "e2d368c27e617b009d23bd873419c19a63a587269c478ec2bb0975f2cf12ade4"
     },
     {
       "sourceId": "marconi-express-gtfs",
@@ -2383,7 +2383,7 @@
         "downloadBytes": 76792,
         "finalUrl": "https://solweb.tper.it/resources/files/opendata/gtfsmex_20260421.zip"
       },
-      "sha256": "0002a67cd88e786f1cc8bea5249233756b14cc9f0e8799726f912ec7687cd5e1",
+      "sha256": "1ae397c84d303447d6d953a7ef1b37c4969af8a9a44075a057b09285ade4677f",
       "lastServiceDate": "2026-12-31",
       "fullServiceUntil": "2026-12-31",
       "filter": {
@@ -2799,7 +2799,7 @@
         ]
       },
       "sourceArchiveSha256": "86a6702297bd8e79d5343920235e85a7eb07348d842c4c287f34b83e26d59e77",
-      "contentSha256": "6031b1baadacdc5441b454cdf2258c53b93c43e78b446f88be2c414658aab71a"
+      "contentSha256": "78e2ff341ebae8e5c1f7afc66258d6c03e4941cf9b743be4a66022b78d582266"
     }
   ]
 }

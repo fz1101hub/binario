@@ -414,7 +414,7 @@ class TransitRegistryTest(unittest.TestCase):
         ]}), encoding="utf-8")
         acquired: list[list[str]] = []
 
-        def fake_acquire(packs, out):  # type: ignore[no-untyped-def]
+        def fake_acquire(packs, out, keep_going=False):  # type: ignore[no-untyped-def]
             acquired.append([pack["sourceId"] for pack in packs])
             return {"packs": {}}
 
