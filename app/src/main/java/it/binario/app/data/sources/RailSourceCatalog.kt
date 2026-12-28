@@ -220,7 +220,7 @@ object RailSourceCatalog {
             countryCodes = setOf("IT"),
             coverage = "Treni Trenitalia nazionali, regionali e internazionali e bus di linea Trenitalia, orario programmato.",
             landingPage = uri("https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621"),
-            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/04ea7590aea2acc130542addb26d7e38c85f1f47/gtfs-trenitalia.zip"),
+            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/c6e4767b0cb1350c5f9ac374bb6290d9ae725006/gtfs-trenitalia.zip"),
             attribution = "Trenitalia S.p.A. via NAP CCISS (CAD art. 52, Reg. UE 2017/1926); GTFS © Clément Desouche, CC BY 4.0",
             notes = "Dati MMTIS ufficiali pubblicati in NeTEx sul National Access Point (dataset 1077621), convertiti in GTFS " +
                 "dalla comunità (deryclem/trenitalia-gtfs, CC BY 4.0). Data pack offline fissato a un commit e allo SHA-256 " +
@@ -237,7 +237,7 @@ object RailSourceCatalog {
             countryCodes = setOf("IT"),
             coverage = "Treni Italo AV e ItaloBus, orario programmato.",
             landingPage = uri("https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1814124"),
-            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/italo-gtfs/b0af725b2f1142eb604a4c9bebab43d95461dcc6/gtfs-italo.zip"),
+            downloadOrProbeUri = uri("https://raw.githubusercontent.com/deryclem/italo-gtfs/3ed7faf79bded48725545a3d463233a52c046861/gtfs-italo.zip"),
             attribution = "Italo S.p.A. via NAP CCISS (CAD art. 52, Reg. UE 2017/1926); GTFS © Clément Desouche, CC BY 4.0",
             notes = "Dati MMTIS ufficiali pubblicati in NeTEx sul National Access Point (dataset 1814124), convertiti in GTFS " +
                 "dalla comunità (deryclem/italo-gtfs, CC BY 4.0). Data pack offline fissato a un commit e allo SHA-256 " +
