@@ -69,7 +69,7 @@ internal object TransitGtfsPacks {
         EmbeddedGtfsPack(
             SourceId("arst-metro-gtfs"),
             "gtfs-transit/arst-metro-gtfs.zip",
-            LocalDate.of(2026, 12, 31),
+            LocalDate.of(2027, 12, 31),
             areas = listOf(TransitArea("Cagliari", 39.2238, 9.1217, 15.0), TransitArea("Sassari", 40.7259, 8.5557, 10.0))
         ),
         EmbeddedGtfsPack(
