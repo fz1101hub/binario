@@ -490,6 +490,7 @@ THIRD_PARTY_DATA_MARKERS = (
 UNTRUSTED_LOG_MARKERS = (
     "tools/transit_source_discovery.py",
     "tools/acquire_transit_sources.py --out",
+    "tools/build_transit_packs.py",
     "tools/acquire_transit_sources.py --validate-netex",
     "tools/collect_punctuality.py",
     "tools/nap_watch.py",

@@ -128,6 +128,7 @@ jobs:
           tests/test_verify_foreign_pack_releases.py
           tests/test_netex_to_gtfs.py
           tests/test_transit_source_discovery.py
+          tests/test_build_transit_packs.py
           tests/test_refresh_core_gtfs.py
           tests/test_apply_ci_gtfs_refresh.py
           tests/test_collect_punctuality.py
@@ -347,14 +348,14 @@ jobs:
           if [ "$BUILD_SELECTION" != "all" ]; then
             for id in $BUILD_SELECTION; do ONLY+=(--only "$id"); done
           fi
-          python3 -I tools/acquire_transit_sources.py --out "$OUT" --generated-at "$TODAY" "${ONLY[@]}"
+          # A source that cannot be downloaded, converted or built keeps its previous pack and the others go on;
+          # the last step of the job lists it and fails (tools/build_transit_packs.py).
+          python3 -I tools/acquire_transit_sources.py --out "$OUT" --generated-at "$TODAY" --keep-going "${ONLY[@]}"
+          python3 -I tools/build_transit_packs.py --out "$OUT" --generated-at "$TODAY"
           for manifest in "$OUT"/manifests/*.json; do
             directory="$(basename "$manifest" .json)"
-            python3 -I tools/build_gtfs_packs.py --input-dir "$OUT/input" --manifest "$manifest" \
-              --output-dir "$OUT/publish/$directory" --generated-at "$TODAY"
             python3 -I tools/build_gtfs_packs.py --check --integrity-only --input-dir "$OUT/publish/$directory"
           done
-          cp "$OUT/acquisition.json" "$OUT/publish/acquisition.json"
           ls -l "$OUT"/publish/*
 
       # The logs of this public repository are public: the personal-use packs (non-commercial or unstated licences,
@@ -376,6 +377,16 @@ jobs:
           python3 -I tools/refresh_core_gtfs.py --as-of "$(date --utc +%F)" --summary "$GITHUB_STEP_SUMMARY"
           --freshness app/src/main/assets/gtfs-transit app/src/personal/assets/gtfs-personal
           "$RUNNER_TEMP/transit/publish/gtfs-transit" "$RUNNER_TEMP/transit/publish/gtfs-personal"
+
+      # After the print: the packs that did build reach tools/apply_ci_gtfs_refresh.py, and the job still fails.
+      - name: Fail when a transit source could not be refreshed
+        if: ${{ steps.selection.outputs.build != '' }}
+        run: |
+          # The reasons quote downloaded feeds: no line of them may run as a workflow command.
+          marker="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
+          echo "::stop-commands::$marker"
+          trap 'echo "::$marker::"' EXIT
+          python3 -I tools/build_transit_packs.py --failures "$RUNNER_TEMP/transit/publish/acquisition.json"
 
   # Manual refresh of the core packs of app/src/main/assets/gtfs/ ('refresh-core=all' or 'refresh-core=id1,id2' in
   # transit_packs, together with 'build=all' for one dispatch that refreshes every pack). Each OPEN_DIRECT source is
