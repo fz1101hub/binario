@@ -26,8 +26,8 @@ HEX_64 = re.compile(r"^[0-9a-f]{64}$")
 MIN_COMPONENTS = 500
 MIN_ARTIFACTS = 900
 REQUIRED_COMPONENTS = {
-    ("com.android.tools.build", "gradle", "8.13.0"),
-    ("org.jetbrains.kotlin", "kotlin-gradle-plugin", "2.0.21"),
+    ("com.android.tools.build", "gradle", "8.13.2"),
+    ("org.jetbrains.kotlin", "kotlin-gradle-plugin", "2.5.0"),
     ("com.google.android.gms", "play-services-wearable", "20.0.1"),
     ("org.jsoup", "jsoup", "1.24.1"),
     ("org.mobilitydata", "gtfs-realtime-bindings", "0.2.0"),
@@ -46,8 +46,8 @@ PROFILES = {
 WRAPPER_EXPECTATIONS = {
     "root": (
         ROOT_WRAPPER,
-        r"https\://services.gradle.org/distributions/gradle-8.14.6-bin.zip",
-        "7988ed071b2a07900e2ec715fca15c6ab72bce6db433af301fa7fa7e9407bd24",
+        r"https\://services.gradle.org/distributions/gradle-8.14.9-bin.zip",
+        "a74b0d619ee5e00f660528209c00d653b176ff2bdd98f449573c5817c74cb8ff",
     ),
     "companion": (
         COMPANION_WRAPPER,
