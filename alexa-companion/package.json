@@ -65,7 +65,7 @@
     "embla-carousel-react": "^8.6.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.0",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.3",
     "input-otp": "^1.4.2",
     "jose": "6.1.0",
     "lucide-react": "^1.76.0",
